@@ -1450,14 +1450,13 @@ function renderAccount() {
         account.name;
 
     document.getElementById("studentId").value =
-        "STU01";
+        account.studentId;
 
     document.getElementById("rfidNumber").value =
         account.rfid;
 
     document.getElementById("accountCredits").value =
         account.credits;
-
 }
 
 document.getElementById("saveAccount").addEventListener(
@@ -1468,7 +1467,6 @@ document.getElementById("saveAccount").addEventListener(
             .value.trim();
 
         if (!name) {
-
             showMessage(
                 "accountMessage",
                 "Enter a student name.",
@@ -1479,7 +1477,6 @@ document.getElementById("saveAccount").addEventListener(
         }
 
         account.name = name;
-        account.studentId = "STU01";
 
         saveData();
         renderDashboard();
@@ -1487,11 +1484,14 @@ document.getElementById("saveAccount").addEventListener(
 
         showMessage(
             "accountMessage",
-            "Demo profile saved in this browser.",
+            "Profile saved in this browser.",
             "success"
         );
-
     }
+);
+
+
+    
 );
 
 /* ==================================
