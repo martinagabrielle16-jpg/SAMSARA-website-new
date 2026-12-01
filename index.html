@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +7,7 @@
 <title>SAMSARA | Recycle • Earn • Print</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
- <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <style>
@@ -50,12 +51,68 @@ button:disabled {
     cursor: not-allowed;
 }
 
-.app {
-    display: flex;
+/* LOGIN */
+
+.login-screen {
     min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    padding: 20px;
 }
 
-/* SIDEBAR */
+.login-card {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+}
+
+.login-card h1 {
+    color: var(--matcha-dark);
+    margin-bottom: 10px;
+    letter-spacing: 3px;
+}
+
+.login-card p {
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.login-card button {
+    width: 100%;
+    padding: 14px;
+    background: var(--matcha);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.login-error {
+    color: #c0392b;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* APP */
+
+.app {
+    display: none;
+    min-height: 100vh;
+}
 
 .sidebar {
     width: 245px;
@@ -75,7 +132,6 @@ button:disabled {
 
 .brand-name {
     font-size: 27px;
-    font-weight: 600;
     letter-spacing: 3px;
 }
 
@@ -106,7 +162,6 @@ button:disabled {
     border-radius: 9px;
     font-size: 13px;
     margin-bottom: 8px;
-    transition: .2s;
 }
 
 .nav-button:hover,
@@ -143,7 +198,6 @@ button:disabled {
 .topbar h1 {
     color: var(--matcha-dark);
     font-size: 27px;
-    font-weight: 600;
     margin-bottom: 7px;
 }
 
@@ -228,7 +282,6 @@ button:disabled {
     border-radius: 8px;
     font-weight: 600;
     font-size: 13px;
-    transition: .2s;
 }
 
 .btn-primary {
@@ -243,10 +296,6 @@ button:disabled {
 .btn-gold {
     background: var(--gold);
     color: var(--matcha-dark);
-}
-
-.btn-gold:hover {
-    background: #cba957;
 }
 
 .btn-light {
@@ -302,7 +351,7 @@ button:disabled {
     line-height: 1.7;
 }
 
-/* DASHBOARD CARDS */
+/* CARDS */
 
 .cards {
     display: grid;
@@ -416,10 +465,7 @@ input:focus {
     border-color: var(--matcha);
 }
 
-input[type="file"] {
-    background: var(--cream);
-}
-
+input[type="file"],
 input[readonly] {
     background: var(--cream);
 }
@@ -440,7 +486,7 @@ input[readonly] {
     line-height: 1.9;
 }
 
-/* PDF PREVIEW */
+/* PDF */
 
 .preview-box {
     display: none;
@@ -649,90 +695,34 @@ td {
         font-size: 25px;
     }
 }
- /* LOGIN SCREEN */
-.login-screen {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: var(--cream);
-    padding: 20px;
-}
-
-.login-card {
-    background: white;
-    width: 100%;
-    max-width: 420px;
-    padding: 40px;
-    border-radius: 20px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-}
-
-.login-card h1 {
-    color: var(--matcha-dark);
-    margin-bottom: 10px;
-}
-
-.login-card p {
-    color: #777;
-    margin-bottom: 25px;
-}
-
-.login-card input {
-    width: 100%;
-    padding: 13px;
-    margin-bottom: 15px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 15px;
-}
-
-.login-card button {
-    width: 100%;
-    padding: 14px;
-    background: var(--matcha);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-.login-error {
-    color: #c0392b;
-    font-size: 14px;
-    margin-top: 12px;
-}
 </style>
 </head>
 
 <body>
+
+<!-- LOGIN SCREEN -->
+
 <div class="login-screen" id="loginScreen">
     <div class="login-card">
         <h1>SAMSARA</h1>
         <p>Recycle • Earn • Print</p>
 
         <form id="loginForm">
-            <input
-                type="email"
-                id="loginEmail"
-                placeholder="Email address"
-                required
-            >
+            <input type="email" id="loginEmail"
+                   placeholder="Email address" required>
 
-            <input
-                type="password"
-                id="loginPassword"
-                placeholder="Password"
-                required
-            >
+            <input type="password" id="loginPassword"
+                   placeholder="Password" required>
 
-            <button type="submit">Log In</button>
+            <button type="submit" id="loginButton">Log In</button>
             <div class="login-error" id="loginError"></div>
         </form>
     </div>
 </div>
-<div class="app">
+
+<!-- MAIN APP -->
+
+<div class="app" id="appScreen">
 
 <aside class="sidebar">
 
@@ -765,18 +755,16 @@ td {
         <h1 id="pageTitle">Dashboard</h1>
         <p id="pageSubtitle">A more sustainable school starts with you.</p>
     </div>
-<div class="student-chip">
-    Student ID: <span id="studentIdDisplay"></span>
 
-    <button
-        id="logoutButton"
-        type="button"
-        style="margin-left: 12px; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;"
-    >
-        Logout
-    </button>
-</div>
-    
+    <div class="student-chip">
+        Student ID: <span id="studentIdDisplay"></span>
+        <button id="logoutButton" type="button"
+                style="margin-left:12px;padding:8px 14px;border:none;border-radius:6px;">
+            Logout
+        </button>
+    </div>
+</header>
+
 <!-- DASHBOARD -->
 
 <section class="page active" id="dashboard">
@@ -784,10 +772,7 @@ td {
     <div class="hero">
         <div class="hero-kicker">A More Sustainable School</div>
 
-        <h2>
-            Recycle Today,<br>
-            <span>Print Tomorrow.</span>
-        </h2>
+        <h2>Recycle Today,<br><span>Print Tomorrow.</span></h2>
 
         <p>
             SAMSARA rewards responsible recycling with printing credits
@@ -804,17 +789,16 @@ td {
     <h2 class="section-title">How to Use SAMSARA</h2>
 
     <div class="steps">
-
         <div class="step-card">
             <div class="step-number">1</div>
             <h3>Tap Your RFID</h3>
-            <p>Tap your registered RFID card at the printing station first.</p>
+            <p>Tap your registered RFID card at the recycling station.</p>
         </div>
 
         <div class="step-card">
             <div class="step-number">2</div>
-            <h3>Click Start Printing</h3>
-            <p>Open the printing page to begin your print request.</p>
+            <h3>Log In</h3>
+            <p>Use your registered student account to access your credits.</p>
         </div>
 
         <div class="step-card">
@@ -828,16 +812,14 @@ td {
             <h3>Print Your Document</h3>
             <p>Check your required credits and submit your print request.</p>
         </div>
-
     </div>
 
     <h2 class="section-title">Your Overview</h2>
 
     <div class="cards">
-
         <div class="card gold-card">
             <div class="card-label">Available Printing Credits</div>
-            <div class="card-value" id="dashboardCredits">20</div>
+            <div class="card-value" id="dashboardCredits">0</div>
             <div class="card-note">1 credit per page per copy</div>
         </div>
 
@@ -850,9 +832,8 @@ td {
         <div class="card">
             <div class="card-label">Recycling Transactions</div>
             <div class="card-value" id="dashboardRecycling">0</div>
-            <div class="card-note">Recycling station connection is not yet active</div>
+            <div class="card-note">Recycling station transactions recorded</div>
         </div>
-
     </div>
 
     <div class="panel">
@@ -861,31 +842,27 @@ td {
                 <h3>Ready to print?</h3>
                 <p>Upload a PDF, review your pages, and check the credits needed.</p>
             </div>
-
             <button class="btn btn-primary" data-goto="print">Start Printing</button>
         </div>
     </div>
 
     <div class="demo-warning">
         <strong>Prototype notice:</strong>
-        Physical printing and PDF uploads require the SAMSARA backend
-        to be running on the same computer during this local test.
-        This test version checks credits but does not deduct them.
+        Your backend must be running and reachable for PDF uploads and
+        printing. This test version checks credits but does not deduct them.
     </div>
 
 </section>
 
-<!-- PRINTING PAGE -->
+<!-- PRINT PAGE -->
 
 <section class="page" id="print">
 
     <div class="panel">
-
         <h3>Print a Document</h3>
 
         <p class="panel-description">
-            Upload your PDF and review the credit cost before submitting
-            your request.
+            Upload your PDF and review the credit cost before submitting.
         </p>
 
         <div class="form-group">
@@ -894,7 +871,6 @@ td {
         </div>
 
         <div class="form-row">
-
             <div class="form-group">
                 <label for="copies">Number of Copies</label>
                 <input type="number" id="copies" min="1" max="2" value="1">
@@ -902,9 +878,9 @@ td {
 
             <div class="form-group">
                 <label for="printMode">Printing Mode</label>
-                <input id="printMode" type="text" value="Black and White" readonly>
+                <input id="printMode" type="text"
+                       value="Black and White" readonly>
             </div>
-
         </div>
 
         <div class="info-box">
@@ -918,9 +894,7 @@ td {
         </button>
 
         <div class="preview-box" id="previewBox">
-
             <h4>Document Preview</h4>
-
             <p id="pdfInfo" class="panel-description"></p>
 
             <canvas id="pdfCanvas"></canvas>
@@ -936,29 +910,15 @@ td {
                     Next
                 </button>
             </div>
-
         </div>
 
         <div class="info-box" id="costBox" style="display:none;">
-
-            <strong>Pages in document:</strong>
-            <span id="pageCount">0</span><br>
-
-            <strong>Copies:</strong>
-            <span id="copyCount">1</span><br>
-
-            <strong>Total pages:</strong>
-            <span id="totalPageCount">0</span><br>
-
-            <strong>Required credits:</strong>
-            <span id="requiredCredits">0</span><br>
-
-            <strong>Available credits:</strong>
-            <span id="availableCredits">0</span><br>
-
-            <strong>Remaining credits:</strong>
-            <span id="remainingCredits">0</span>
-
+            <strong>Pages in document:</strong> <span id="pageCount">0</span><br>
+            <strong>Copies:</strong> <span id="copyCount">1</span><br>
+            <strong>Total pages:</strong> <span id="totalPageCount">0</span><br>
+            <strong>Required credits:</strong> <span id="requiredCredits">0</span><br>
+            <strong>Available credits:</strong> <span id="availableCredits">0</span><br>
+            <strong>Remaining credits:</strong> <span id="remainingCredits">0</span>
         </div>
 
         <div class="status-message" id="printMessage"></div>
@@ -966,25 +926,22 @@ td {
         <button class="btn btn-gold" id="submitPrint" disabled>
             Print Document
         </button>
-
     </div>
 
 </section>
 
-<!-- TRANSACTION HISTORY -->
+<!-- HISTORY -->
 
 <section class="page" id="history">
 
     <div class="panel">
-
         <h3>Transaction History</h3>
 
         <p class="panel-description">
-            Review recorded transactions saved in this browser.
+            Review your recorded transactions.
         </p>
 
         <div class="table-wrap">
-
             <table>
                 <thead>
                     <tr>
@@ -995,12 +952,9 @@ td {
                         <th>Status</th>
                     </tr>
                 </thead>
-
                 <tbody id="historyBody"></tbody>
             </table>
-
         </div>
-
     </div>
 
 </section>
@@ -1010,7 +964,6 @@ td {
 <section class="page" id="account">
 
     <div class="panel">
-
         <h3>My Account</h3>
 
         <p class="panel-description">
@@ -1019,30 +972,29 @@ td {
 
         <div class="form-group">
             <label for="studentName">Student Name</label>
-            <input type="text" id="studentName" value="Sample Student">
+            <input type="text" id="studentName" value="Student">
         </div>
 
         <div class="form-group">
-    <label for="studentId">Student ID</label>
-    <input type="text" id="studentId" value="" readonly>
-</div>
+            <label for="studentId">Student ID</label>
+            <input type="text" id="studentId" readonly>
+        </div>
 
         <div class="form-group">
             <label for="rfidNumber">RFID Card ID</label>
-            <input type="text" id="rfidNumber" value="DEMO-RFID-001" readonly>
+            <input type="text" id="rfidNumber" readonly>
         </div>
 
         <div class="form-group">
             <label for="accountCredits">Available Printing Credits</label>
-            <input type="text" id="accountCredits" value="20" readonly>
+            <input type="text" id="accountCredits" readonly>
         </div>
 
         <button class="btn btn-primary" id="saveAccount">
-            Save Demo Profile
+            Save Profile
         </button>
 
         <div class="status-message" id="accountMessage"></div>
-
     </div>
 
 </section>
@@ -1058,7 +1010,7 @@ td {
 <script>
 
 /* ==================================
-   1. PDF.JS CONFIGURATION
+   1. CONFIGURATION
 ================================== */
 
 if (window.pdfjsLib) {
@@ -1066,10 +1018,6 @@ if (window.pdfjsLib) {
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 
-/* ==================================
-   2. SERVER CONFIGURATION
-================================== */
-// FIREBASE CONFIGURATION
 const firebaseConfig = {
     apiKey: "AIzaSyDjxKZtp2RYJJYtoon3PGmvfcuuU5KIk",
     authDomain: "samsara-9fa68.firebaseapp.com",
@@ -1080,15 +1028,20 @@ const firebaseConfig = {
     measurementId: "G-5NR9H6439N"
 };
 
-// INITIALIZE FIREBASE
 firebase.initializeApp(firebaseConfig);
+
 const auth = firebase.auth();
+
+/*
+ IMPORTANT:
+ This address works only when the browser can reach the computer
+ running your Node.js server. It is not a public server address.
+*/
 const API_BASE_URL = "http://127.0.0.1:3000";
 
 /* ==================================
-   3. DEFAULT ACCOUNT
+   2. ACCOUNT DATA
 ================================== */
-
 
 const DEFAULT_ACCOUNT = {
     name: "Student",
@@ -1097,7 +1050,19 @@ const DEFAULT_ACCOUNT = {
     credits: 0
 };
 
-function loadAccount(studentID = "guest") {
+let activeStudentID = null;
+let account = { ...DEFAULT_ACCOUNT };
+let transactions = [];
+
+let pdfDocument = null;
+let pdfPageCount = 0;
+let currentPdfPage = 1;
+
+/* ==================================
+   3. STUDENT-SPECIFIC LOCAL STORAGE
+================================== */
+
+function loadAccount(studentID) {
     try {
         const saved = JSON.parse(
             localStorage.getItem(`samsaraAccount_${studentID}`)
@@ -1107,55 +1072,39 @@ function loadAccount(studentID = "guest") {
             ...DEFAULT_ACCOUNT,
             ...(saved || {})
         };
-
     } catch {
         return { ...DEFAULT_ACCOUNT };
     }
 }
 
-function loadTransactions(studentID = "guest") {
+function loadTransactions(studentID) {
     try {
         const saved = JSON.parse(
             localStorage.getItem(`samsaraTransactions_${studentID}`)
         );
 
         return Array.isArray(saved) ? saved : [];
-
     } catch {
         return [];
     }
 }
 
-let activeStudentID = null;
-
-let account = loadAccount();
-let transactions = loadTransactions();
-
-let pdfDocument = null;
-let pdfPageCount = 0;
-let currentPdfPage = 1;
-let uploadedFileName = "";
-
-
-
-
-/* ==================================
-   4. SAVE DATA
-================================== */
 function saveData() {
+    if (!activeStudentID) return;
+
     localStorage.setItem(
-        "samsaraAccount",
+        `samsaraAccount_${activeStudentID}`,
         JSON.stringify(account)
     );
 
     localStorage.setItem(
-        "samsaraTransactions",
+        `samsaraTransactions_${activeStudentID}`,
         JSON.stringify(transactions)
     );
 }
 
 /* ==================================
-   5. DISPLAY MESSAGES
+   4. MESSAGES
 ================================== */
 
 function showMessage(id, message, type) {
@@ -1173,37 +1122,26 @@ function clearPrintMessage() {
 }
 
 /* ==================================
-   6. FIREBASE CREDIT CHECK
+   5. AUTHENTICATED SERVER REQUESTS
 ================================== */
 
-async function checkFirebaseCredits(requiredCredits) {
-
-    if (
-        !Number.isInteger(requiredCredits) ||
-        requiredCredits < 1
-    ) {
-        throw new Error("Invalid required credit amount.");
-    }
-
+async function authenticatedFetch(endpoint, options = {}) {
     if (!auth.currentUser) {
         throw new Error("Please log in first.");
     }
 
     const token = await auth.currentUser.getIdToken();
 
+    const headers = {
+        ...(options.headers || {}),
+        "Authorization": `Bearer ${token}`
+    };
+
     const response = await fetch(
-        `${API_BASE_URL}/check-credits`,
+        `${API_BASE_URL}${endpoint}`,
         {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
-            },
-
-            body: JSON.stringify({
-                requiredCredits: requiredCredits
-            })
+            ...options,
+            headers
         }
     );
 
@@ -1212,21 +1150,45 @@ async function checkFirebaseCredits(requiredCredits) {
     try {
         data = await response.json();
     } catch {
-        throw new Error(
-            "The server returned an invalid response. Check whether server.js is running."
-        );
+        throw new Error("The server returned an invalid response.");
     }
 
-    if (!response.ok || !data.success) {
-        throw new Error(
-            data.message || "Unable to check credits."
-        );
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "The server request failed.");
     }
+
+    return data;
+}
+
+/* ==================================
+   6. LOAD STUDENT CREDITS
+================================== */
+
+async function checkFirebaseCredits(requiredCredits) {
+    if (
+        !Number.isInteger(requiredCredits) ||
+        requiredCredits < 1
+    ) {
+        throw new Error("Invalid required credit amount.");
+    }
+
+    const data = await authenticatedFetch(
+        "/check-credits",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                requiredCredits: requiredCredits
+            })
+        }
+    );
 
     account.credits = Number(data.availableCredits);
 
     if (!Number.isFinite(account.credits)) {
-        throw new Error("The server returned an invalid credit balance.");
+        throw new Error("Invalid credit balance received from server.");
     }
 
     renderDashboard();
@@ -1236,70 +1198,51 @@ async function checkFirebaseCredits(requiredCredits) {
     return data;
 }
 
-/* ==================================
-   7. LOAD FIREBASE BALANCE
-================================== */
-
 async function loadFirebaseBalance() {
-
     try {
-
         await checkFirebaseCredits(1);
 
         showMessage(
             "printMessage",
-            "Firebase connected! Your actual balance is " +
+            "Firebase connected! Your balance is " +
             account.credits + " credits.",
             "success"
         );
-
     } catch (error) {
-
         showMessage(
             "printMessage",
-            "Could not retrieve Firebase credits: " +
-            error.message,
+            "Could not retrieve your credits: " + error.message,
             "error"
         );
-
     }
 }
 
 /* ==================================
-   8. PAGE NAVIGATION
+   7. NAVIGATION
 ================================== */
 
 const pageTitles = {
-
     dashboard: [
         "Dashboard",
         "A more sustainable school starts with you."
     ],
-
     print: [
         "Start Printing",
         "Upload and preview your document before printing."
     ],
-
     history: [
         "Transaction History",
         "Review your recorded transactions."
     ],
-
     account: [
         "My Account",
         "View your student account."
     ]
-
 };
 
 function navigateTo(pageName) {
-
     document.querySelectorAll(".page").forEach(page => {
-        page.classList.toggle(
-            "active",
-            page.id === pageName
-        );
+        page.classList.toggle("active", page.id === pageName);
     });
 
     document.querySelectorAll(".nav-button").forEach(button => {
@@ -1312,45 +1255,30 @@ function navigateTo(pageName) {
     const title = pageTitles[pageName] || pageTitles.dashboard;
 
     document.getElementById("pageTitle").textContent = title[0];
-
     document.getElementById("pageSubtitle").textContent = title[1];
 
-    if (pageName === "history") {
-        renderHistory();
-    }
-
-    if (pageName === "account") {
-        renderAccount();
-    }
-
-    if (pageName === "dashboard") {
-        renderDashboard();
-    }
-
+    if (pageName === "history") renderHistory();
+    if (pageName === "account") renderAccount();
+    if (pageName === "dashboard") renderDashboard();
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
-
     button.addEventListener("click", () => {
         navigateTo(button.dataset.page);
     });
-
 });
 
 document.querySelectorAll("[data-goto]").forEach(button => {
-
     button.addEventListener("click", () => {
         navigateTo(button.dataset.goto);
     });
-
 });
 
 /* ==================================
-   9. DASHBOARD
+   8. DASHBOARD
 ================================== */
 
 function renderDashboard() {
-
     document.getElementById("studentIdDisplay").textContent =
         account.studentId;
 
@@ -1359,61 +1287,56 @@ function renderDashboard() {
 
     const printed = transactions
         .filter(t => t.type === "Printing")
-        .reduce(
-            (sum, t) => sum + (Number(t.pages) || 0),
-            0
-        );
+        .reduce((sum, t) => sum + (Number(t.pages) || 0), 0);
 
     const recycling = transactions.filter(
         t => t.type === "Recycling"
     ).length;
 
-    document.getElementById("dashboardPrinted").textContent =
-        printed;
-
-    document.getElementById("dashboardRecycling").textContent =
-        recycling;
-
+    document.getElementById("dashboardPrinted").textContent = printed;
+    document.getElementById("dashboardRecycling").textContent = recycling;
 }
 
 /* ==================================
-   10. TRANSACTION HISTORY
+   9. TRANSACTION HISTORY
 ================================== */
 
 function renderHistory() {
-
     const tbody = document.getElementById("historyBody");
 
     tbody.innerHTML = "";
 
     if (transactions.length === 0) {
-
         tbody.innerHTML =
             '<tr><td colspan="5" class="empty-state">' +
             'No transactions recorded yet.' +
             '</td></tr>';
-
         return;
     }
 
     [...transactions].reverse().forEach(transaction => {
-
         const row = document.createElement("tr");
 
         const values = [
-            transaction.date,
-            transaction.type,
-            transaction.details,
+            transaction.date || "",
+            transaction.type || "",
+            transaction.details || "",
             (transaction.type === "Printing" ? "-" : "+") +
-                transaction.credits,
+                (transaction.credits || 0),
             transaction.status || "Recorded"
         ];
 
         values.forEach((value, index) => {
-
             const cell = document.createElement("td");
 
-            cell.textContent = value;
+            if (index === 4) {
+                const pill = document.createElement("span");
+                pill.className = "pill";
+                pill.textContent = value;
+                cell.appendChild(pill);
+            } else {
+                cell.textContent = value;
+            }
 
             if (index === 3) {
                 cell.className =
@@ -1422,125 +1345,74 @@ function renderHistory() {
                         : "positive";
             }
 
-            if (index === 4) {
-
-                const pill = document.createElement("span");
-
-                pill.className = "pill";
-                pill.textContent = value;
-
-                cell.textContent = "";
-                cell.appendChild(pill);
-            }
-
             row.appendChild(cell);
-
         });
 
         tbody.appendChild(row);
-
     });
-
 }
 
 /* ==================================
-   11. ACCOUNT
+   10. ACCOUNT
 ================================== */
 
 function renderAccount() {
-
-    document.getElementById("studentName").value =
-        account.name;
-
-    document.getElementById("studentId").value =
-        account.studentId;
-
-    document.getElementById("rfidNumber").value =
-        account.rfid;
-
-    document.getElementById("accountCredits").value =
-        account.credits;
+    document.getElementById("studentName").value = account.name;
+    document.getElementById("studentId").value = account.studentId;
+    document.getElementById("rfidNumber").value = account.rfid;
+    document.getElementById("accountCredits").value = account.credits;
 }
 
-document.getElementById("saveAccount").addEventListener(
-    "click",
-    () => {
+document.getElementById("saveAccount").addEventListener("click", () => {
+    const name = document.getElementById("studentName").value.trim();
 
-        const name = document.getElementById("studentName")
-            .value.trim();
-
-        if (!name) {
-            showMessage(
-                "accountMessage",
-                "Enter a student name.",
-                "error"
-            );
-
-            return;
-        }
-
-        account.name = name;
-
-        saveData();
-        renderDashboard();
-        renderAccount();
-
-        showMessage(
-            "accountMessage",
-            "Profile saved in this browser.",
-            "success"
-        );
+    if (!name) {
+        showMessage("accountMessage", "Enter a student name.", "error");
+        return;
     }
-);
+
+    account.name = name;
+
+    saveData();
+    renderDashboard();
+    renderAccount();
+
+    showMessage(
+        "accountMessage",
+        "Profile saved in this browser.",
+        "success"
+    );
+});
 
 /* ==================================
-   12. PDF FILE SELECTION
+   11. PDF FILE SELECTION
 ================================== */
 
-document.getElementById("pdfFile").addEventListener(
-    "change",
-    () => {
+document.getElementById("pdfFile").addEventListener("change", () => {
+    pdfDocument = null;
+    pdfPageCount = 0;
+    currentPdfPage = 1;
 
-        pdfDocument = null;
-        pdfPageCount = 0;
-        currentPdfPage = 1;
-        uploadedFileName = "";
+    document.getElementById("previewBox").classList.remove("visible");
+    document.getElementById("costBox").style.display = "none";
+    document.getElementById("submitPrint").disabled = true;
 
-        document.getElementById("previewBox")
-            .classList.remove("visible");
-
-        document.getElementById("costBox").style.display =
-            "none";
-
-        document.getElementById("submitPrint").disabled =
-            true;
-
-        clearPrintMessage();
-
-    }
-);
+    clearPrintMessage();
+});
 
 /* ==================================
-   13. PDF PREVIEW
+   12. PDF PREVIEW
 ================================== */
 
 document.getElementById("previewButton").addEventListener(
     "click",
     async () => {
-
         clearPrintMessage();
 
-        const file = document.getElementById("pdfFile")
-            .files[0];
+        const file = document.getElementById("pdfFile").files[0];
 
         if (!file) {
-
-            showMessage(
-                "printMessage",
-                "Please select a PDF file first.",
-                "error"
-            );
-
+            showMessage("printMessage", "Please select a PDF file first.", "error");
             return;
         }
 
@@ -1548,34 +1420,19 @@ document.getElementById("previewButton").addEventListener(
             file.type !== "application/pdf" &&
             !file.name.toLowerCase().endsWith(".pdf")
         ) {
-
-            showMessage(
-                "printMessage",
-                "Please select a valid PDF document.",
-                "error"
-            );
-
+            showMessage("printMessage", "Please select a valid PDF.", "error");
             return;
         }
 
         if (!window.pdfjsLib) {
-
-            showMessage(
-                "printMessage",
-                "PDF preview could not load. Check your internet connection and reload.",
-                "error"
-            );
-
+            showMessage("printMessage", "PDF preview library failed to load.", "error");
             return;
         }
 
-        const previewButton =
-            document.getElementById("previewButton");
-
+        const previewButton = document.getElementById("previewButton");
         previewButton.disabled = true;
 
         try {
-
             const buffer = await file.arrayBuffer();
 
             pdfDocument = await pdfjsLib.getDocument({
@@ -1588,15 +1445,12 @@ document.getElementById("previewButton").addEventListener(
             document.getElementById("pdfInfo").textContent =
                 file.name + " — " + pdfPageCount + " page(s)";
 
-            document.getElementById("previewBox")
-                .classList.add("visible");
+            document.getElementById("previewBox").classList.add("visible");
 
             updatePageCosts();
-
             await renderPdfPage(currentPdfPage);
 
-            document.getElementById("submitPrint").disabled =
-                false;
+            document.getElementById("submitPrint").disabled = false;
 
             showMessage(
                 "printMessage",
@@ -1605,7 +1459,6 @@ document.getElementById("previewButton").addEventListener(
             );
 
         } catch (error) {
-
             pdfDocument = null;
 
             showMessage(
@@ -1615,33 +1468,23 @@ document.getElementById("previewButton").addEventListener(
             );
 
         } finally {
-
             previewButton.disabled = false;
-
         }
-
     }
 );
 
 /* ==================================
-   14. RENDER PDF PAGE
+   13. RENDER PDF PAGE
 ================================== */
 
 async function renderPdfPage(pageNumber) {
-
-    if (!pdfDocument) {
-        return;
-    }
+    if (!pdfDocument) return;
 
     const page = await pdfDocument.getPage(pageNumber);
-
     const canvas = document.getElementById("pdfCanvas");
-
     const context = canvas.getContext("2d");
 
-    const viewport = page.getViewport({
-        scale: 1.2
-    });
+    const viewport = page.getViewport({ scale: 1.2 });
 
     canvas.width = viewport.width;
     canvas.height = viewport.height;
@@ -1659,237 +1502,145 @@ async function renderPdfPage(pageNumber) {
 
     document.getElementById("nextPage").disabled =
         pageNumber >= pdfPageCount;
-
 }
 
 /* ==================================
-   15. PREVIOUS PAGE
+   14. PDF PAGE CONTROLS
 ================================== */
 
 document.getElementById("previousPage").addEventListener(
     "click",
     async () => {
-
         if (pdfDocument && currentPdfPage > 1) {
-
             currentPdfPage--;
-
             await renderPdfPage(currentPdfPage);
-
         }
-
     }
 );
-
-/* ==================================
-   16. NEXT PAGE
-================================== */
 
 document.getElementById("nextPage").addEventListener(
     "click",
     async () => {
-
-        if (
-            pdfDocument &&
-            currentPdfPage < pdfPageCount
-        ) {
-
+        if (pdfDocument && currentPdfPage < pdfPageCount) {
             currentPdfPage++;
-
             await renderPdfPage(currentPdfPage);
-
         }
-
     }
 );
 
 /* ==================================
-   17. COPY SELECTION
+   15. CREDIT CALCULATION
 ================================== */
 
-document.getElementById("copies").addEventListener(
-    "input",
-    () => {
-
-        updatePageCosts();
-        clearPrintMessage();
-
-    }
-);
-
-/* ==================================
-   18. CREDIT CALCULATION
-================================== */
+document.getElementById("copies").addEventListener("input", () => {
+    updatePageCosts();
+    clearPrintMessage();
+});
 
 function updatePageCosts() {
-
     const input = document.getElementById("copies");
 
     let copies = Number.parseInt(input.value, 10);
 
-    if (!Number.isFinite(copies) || copies < 1) {
-        copies = 1;
-    }
-
-    if (copies > 2) {
-        copies = 2;
-    }
+    if (!Number.isFinite(copies) || copies < 1) copies = 1;
+    if (copies > 2) copies = 2;
 
     input.value = copies;
 
     const totalPages = pdfPageCount * copies;
-
     const required = totalPages;
 
-    document.getElementById("pageCount").textContent =
-        pdfPageCount;
-
-    document.getElementById("copyCount").textContent =
-        copies;
-
-    document.getElementById("totalPageCount").textContent =
-        totalPages;
-
-    document.getElementById("requiredCredits").textContent =
-        required;
-
-    document.getElementById("availableCredits").textContent =
-        account.credits;
+    document.getElementById("pageCount").textContent = pdfPageCount;
+    document.getElementById("copyCount").textContent = copies;
+    document.getElementById("totalPageCount").textContent = totalPages;
+    document.getElementById("requiredCredits").textContent = required;
+    document.getElementById("availableCredits").textContent = account.credits;
 
     document.getElementById("remainingCredits").textContent =
         Math.max(0, account.credits - required);
 
     document.getElementById("costBox").style.display =
         pdfPageCount > 0 ? "block" : "none";
-
 }
 
 /* ==================================
-   19. UPLOAD PDF TO SERVER
+   16. UPLOAD PDF
 ================================== */
 
-
 async function uploadPdfToServer(file) {
-
-    if (!auth.currentUser) {
-        throw new Error("Please log in before uploading.");
-    }
-
-    const token = await auth.currentUser.getIdToken();
-
     const formData = new FormData();
-
     formData.append("pdf", file);
 
-    const response = await fetch(
-        `${API_BASE_URL}/upload-pdf`,
+    const data = await authenticatedFetch(
+        "/upload-pdf",
         {
             method: "POST",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            },
             body: formData
         }
     );
-
-    let data;
-
-    try {
-        data = await response.json();
-    } catch {
-        throw new Error("The server returned an invalid upload response.");
-    }
-
-    if (!response.ok || !data.success) {
-        throw new Error(
-            data.message || "PDF upload failed."
-        );
-    }
 
     if (!data.file || !data.file.savedName) {
         throw new Error("The server did not return the uploaded filename.");
     }
 
-    uploadedFileName = data.file.savedName;
-
     return data.file.savedName;
 }
 
-
 /* ==================================
-   20. PRINT REQUEST
+   17. PRINT REQUEST
 ================================== */
 
 document.getElementById("submitPrint").addEventListener(
     "click",
     async () => {
-
         if (!pdfDocument || pdfPageCount < 1) {
-
-            showMessage(
-                "printMessage",
-                "Upload and preview a PDF first.",
-                "error"
-            );
-
+            showMessage("printMessage", "Upload and preview a PDF first.", "error");
             return;
         }
 
         const copies = Number.parseInt(
             document.getElementById("copies").value,
             10
-        ) || 1;
+        );
 
-        if (copies < 1 || copies > 2) {
-
+        if (!Number.isInteger(copies) || copies < 1 || copies > 2) {
             showMessage(
                 "printMessage",
                 "For this test, select 1 or 2 copies only.",
                 "error"
             );
-
             return;
         }
 
         const requiredCredits = pdfPageCount * copies;
-
         const button = document.getElementById("submitPrint");
 
         button.disabled = true;
 
         try {
-
             showMessage(
                 "printMessage",
                 "Checking your Firebase credit balance...",
                 "info"
             );
 
-            const result = await checkFirebaseCredits(
-                requiredCredits
-            );
+            const result = await checkFirebaseCredits(requiredCredits);
 
             if (!result.enoughCredits) {
-
                 showMessage(
                     "printMessage",
                     "Insufficient credits. Available: " +
                     result.availableCredits +
-                    ". Required: " +
-                    requiredCredits + ".",
+                    ". Required: " + requiredCredits + ".",
                     "error"
                 );
-
                 return;
             }
 
-            const file = document.getElementById("pdfFile")
-                .files[0];
+            const file = document.getElementById("pdfFile").files[0];
 
             if (!file) {
-                throw new Error(
-                    "Please select a PDF file first."
-                );
+                throw new Error("Please select a PDF file first.");
             }
 
             const confirmation = confirm(
@@ -1897,13 +1648,11 @@ document.getElementById("submitPrint").addEventListener(
                 "Pages: " + pdfPageCount + "\n" +
                 "Copies: " + copies + "\n" +
                 "Total printed pages: " + requiredCredits + "\n\n" +
-                "This test checks your credits but does NOT deduct them.\n\n" +
+                "This test checks credits but does NOT deduct them.\n\n" +
                 "Continue?"
             );
 
-            if (!confirmation) {
-                return;
-            }
+            if (!confirmation) return;
 
             showMessage(
                 "printMessage",
@@ -1919,22 +1668,13 @@ document.getElementById("submitPrint").addEventListener(
                 "info"
             );
 
-          if (!auth.currentUser) {
-    throw new Error("Please log in before printing.");
-}
-
-const token = await auth.currentUser.getIdToken();
-
-const printResponse = await fetch(
-    `${API_BASE_URL}/print-pdf`,
-    {
-        method: "POST",
-
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-        },
-
+            const printResult = await authenticatedFetch(
+                "/print-pdf",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
                     body: JSON.stringify({
                         filename: filename,
                         copies: copies
@@ -1942,38 +1682,17 @@ const printResponse = await fetch(
                 }
             );
 
-            let printResult;
-
-            try {
-                printResult = await printResponse.json();
-            } catch {
-                throw new Error("The server returned an invalid printing response.");
-            }
-
-            if (
-                !printResponse.ok ||
-                !printResult.success
-            ) {
-
-                throw new Error(
-                    printResult.message || "Printing failed."
-                );
-
-            }
-
             showMessage(
                 "printMessage",
                 "Print job submitted successfully! " +
                 printResult.pageCount +
                 " pages, " +
                 printResult.copies +
-                " copy/copies. " +
-                "No credits were deducted during this test.",
+                " copy/copies. No credits were deducted during this test.",
                 "success"
             );
 
         } catch (error) {
-
             showMessage(
                 "printMessage",
                 "Printing process failed: " + error.message,
@@ -1981,91 +1700,107 @@ const printResponse = await fetch(
             );
 
         } finally {
-
             button.disabled = false;
-
         }
-
     }
 );
 
 /* ==================================
-   21. INITIALIZE WEBSITE
+   18. LOGIN
 ================================== */
 
-// LOGIN FUNCTION
-document.getElementById("loginForm").addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-    const errorMessage = document.getElementById("loginError");
-
-    errorMessage.textContent = "Logging in...";
-
-    try {
-        await auth.signInWithEmailAndPassword(email, password);
-        errorMessage.textContent = "";
-
-    } catch (error) {
-        console.error("Login error:", error);
-        errorMessage.textContent = "Login failed. Please check your email and password.";
-    }
-});
-// LOGOUT FUNCTION
-document.getElementById("logoutButton").addEventListener("click", async function() {
-    try {
-        await auth.signOut();
-    } catch (error) {
-        console.error("Logout error:", error);
-        alert("Unable to log out. Please try again.");
-    }
-});
-
-// CHECK IF A STUDENT IS LOGGED IN
 const loginScreen = document.getElementById("loginScreen");
-const appScreen = document.querySelector(".app");
+const appScreen = document.getElementById("appScreen");
 
-appScreen.style.display = "none";
+document.getElementById("loginForm").addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
 
-auth.onAuthStateChanged(async function(user) {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const errorMessage = document.getElementById("loginError");
+        const button = document.getElementById("loginButton");
 
+        errorMessage.textContent = "Logging in...";
+        button.disabled = true;
+
+        try {
+            await auth.signInWithEmailAndPassword(email, password);
+            errorMessage.textContent = "";
+
+        } catch (error) {
+            console.error("Login error:", error);
+
+            errorMessage.textContent =
+                "Login failed. Please check your email and password.";
+
+        } finally {
+            button.disabled = false;
+        }
+    }
+);
+
+/* ==================================
+   19. LOGOUT
+================================== */
+
+document.getElementById("logoutButton").addEventListener(
+    "click",
+    async () => {
+        try {
+            await auth.signOut();
+        } catch (error) {
+            console.error("Logout error:", error);
+            alert("Unable to log out. Please try again.");
+        }
+    }
+);
+
+/* ==================================
+   20. CHECK LOGGED-IN STUDENT
+================================== */
+
+auth.onAuthStateChanged(async user => {
     if (!user) {
+        activeStudentID = null;
+        account = { ...DEFAULT_ACCOUNT };
+        transactions = [];
+
         loginScreen.style.display = "flex";
         appScreen.style.display = "none";
         return;
     }
 
     try {
-        const token = await user.getIdToken();
+        loginScreen.style.display = "none";
+        appScreen.style.display = "none";
 
-        const response = await fetch(`${API_BASE_URL}/me`, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
+        const data = await authenticatedFetch("/me", {
+            method: "GET"
         });
 
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || "Unable to load student account.");
+        if (!data.studentID) {
+            throw new Error("No student ID was returned by the server.");
         }
 
-        // LOAD THE CORRECT STUDENT
         activeStudentID = data.studentID;
 
         account = loadAccount(activeStudentID);
 
         account.studentId = data.studentID;
-        account.rfid = data.rfidID;
+        account.rfid = data.rfidID || "";
         account.credits = Number(data.credits);
+
+        if (!Number.isFinite(account.credits)) {
+            throw new Error("Invalid credit balance returned by server.");
+        }
 
         transactions = loadTransactions(activeStudentID);
 
-        // SHOW THE DASHBOARD
-        loginScreen.style.display = "none";
-       appScreen.style.display = "";
+        saveData();
+
+        appScreen.style.display = "flex";
 
         renderDashboard();
         renderHistory();
@@ -2079,10 +1814,10 @@ auth.onAuthStateChanged(async function(user) {
     } catch (error) {
         console.error("Account loading error:", error);
 
-        await auth.signOut();
-
         document.getElementById("loginError").textContent =
-            "Unable to load your account. Please try again.";
+            "Unable to load your account: " + error.message;
+
+        await auth.signOut();
     }
 });
 
