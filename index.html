@@ -1915,14 +1915,21 @@ document.getElementById("submitPrint").addEventListener(
                 "info"
             );
 
-            const printResponse = await fetch(
-                `${API_BASE_URL}/print-pdf`,
-                {
-                    method: "POST",
+          if (!auth.currentUser) {
+    throw new Error("Please log in before printing.");
+}
 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+const token = await auth.currentUser.getIdToken();
+
+const printResponse = await fetch(
+    `${API_BASE_URL}/print-pdf`,
+    {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
 
                     body: JSON.stringify({
                         filename: filename,
