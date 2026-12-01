@@ -1063,7 +1063,20 @@ if (window.pdfjsLib) {
 /* ==================================
    2. SERVER CONFIGURATION
 ================================== */
+// FIREBASE CONFIGURATION
+const firebaseConfig = {
+    apiKey: "AIzaSyDjxKZtp2RYJJYtoon3PGmvfcuuU5KIk",
+    authDomain: "samsara-9fa68.firebaseapp.com",
+    projectId: "samsara-9fa68",
+    storageBucket: "samsara-9fa68.firebasestorage.app",
+    messagingSenderId: "23507713401",
+    appId: "1:23507713401:web:8826eac233e14c17c8c3a8",
+    measurementId: "G-5NR9H6439N"
+};
 
+// INITIALIZE FIREBASE
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
 const API_BASE_URL = "http://127.0.0.1:3000";
 
 /* ==================================
