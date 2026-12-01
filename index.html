@@ -1083,25 +1083,23 @@ const API_BASE_URL = "http://127.0.0.1:3000";
    3. DEFAULT ACCOUNT
 ================================== */
 
+
 const DEFAULT_ACCOUNT = {
-    name: "Sample Student",
-    studentId: "STU01",
-    rfid: "DEMO-RFID-001",
-    credits: 20
+    name: "Student",
+    studentId: "",
+    rfid: "",
+    credits: 0
 };
 
-function loadAccount() {
+function loadAccount(studentID = "guest") {
     try {
         const saved = JSON.parse(
-            localStorage.getItem("samsaraAccount")
+            localStorage.getItem(`samsaraAccount_${studentID}`)
         );
 
         return {
             ...DEFAULT_ACCOUNT,
-            ...(saved || {}),
-            // Use the registered test account ID.
-            // This prevents an old browser profile from changing it.
-            studentId: "STU01"
+            ...(saved || {})
         };
 
     } catch {
@@ -1109,10 +1107,10 @@ function loadAccount() {
     }
 }
 
-function loadTransactions() {
+function loadTransactions(studentID = "guest") {
     try {
         const saved = JSON.parse(
-            localStorage.getItem("samsaraTransactions")
+            localStorage.getItem(`samsaraTransactions_${studentID}`)
         );
 
         return Array.isArray(saved) ? saved : [];
@@ -1122,8 +1120,16 @@ function loadTransactions() {
     }
 }
 
+let activeStudentID = null;
+
 let account = loadAccount();
 let transactions = loadTransactions();
+
+let pdfDocument = null;
+let pdfPageCount = 0;
+let currentPdfPage = 1;
+let uploadedFileName = "";
+
 
 let pdfDocument = null;
 let pdfPageCount = 0;
