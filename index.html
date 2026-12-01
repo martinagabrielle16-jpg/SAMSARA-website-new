@@ -1994,6 +1994,51 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
         errorMessage.textContent = "Login failed. Please check your email and password.";
     }
+ // CHECK IF A STUDENT IS LOGGED IN
+const loginScreen = document.getElementById("loginScreen");
+const appScreen = document.querySelector(".app");
+
+appScreen.style.display = "none";
+
+auth.onAuthStateChanged(async function(user) {
+    if (!user) {
+        loginScreen.style.display = "flex";
+        appScreen.style.display = "none";
+        return;
+    }
+
+    try {
+        const token = await user.getIdToken();
+
+        const response = await fetch(`${API_BASE_URL}/me`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load student account.");
+        }
+
+        window.samsaraStudent = data;
+
+        loginScreen.style.display = "none";
+        appScreen.style.display = "block";
+
+        console.log("Logged-in student:", data.studentID);
+
+    } catch (error) {
+        console.error("Account loading error:", error);
+
+        await auth.signOut();
+
+        document.getElementById("loginError").textContent =
+            "Unable to load your account. Please try again.";
+    }
+});
 });
 </script>
 
