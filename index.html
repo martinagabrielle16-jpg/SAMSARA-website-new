@@ -1764,7 +1764,14 @@ function updatePageCosts() {
    19. UPLOAD PDF TO SERVER
 ================================== */
 
+
 async function uploadPdfToServer(file) {
+
+    if (!auth.currentUser) {
+        throw new Error("Please log in before uploading.");
+    }
+
+    const token = await auth.currentUser.getIdToken();
 
     const formData = new FormData();
 
@@ -1774,6 +1781,9 @@ async function uploadPdfToServer(file) {
         `${API_BASE_URL}/upload-pdf`,
         {
             method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            },
             body: formData
         }
     );
@@ -1787,11 +1797,9 @@ async function uploadPdfToServer(file) {
     }
 
     if (!response.ok || !data.success) {
-
         throw new Error(
             data.message || "PDF upload failed."
         );
-
     }
 
     if (!data.file || !data.file.savedName) {
@@ -1801,8 +1809,8 @@ async function uploadPdfToServer(file) {
     uploadedFileName = data.file.savedName;
 
     return data.file.savedName;
-
 }
+
 
 /* ==================================
    20. PRINT REQUEST
