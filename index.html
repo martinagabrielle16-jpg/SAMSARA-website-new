@@ -1974,7 +1974,27 @@ renderAccount();
 updatePageCosts();
 
 loadFirebaseBalance();
+// LOGIN FUNCTION
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
 
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const errorMessage = document.getElementById("loginError");
+
+    errorMessage.textContent = "Logging in...";
+
+    try {
+        await auth.signInWithEmailAndPassword(email, password);
+
+        errorMessage.textContent = "";
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        errorMessage.textContent = "Login failed. Please check your email and password.";
+    }
+});
 </script>
 
 </body>
