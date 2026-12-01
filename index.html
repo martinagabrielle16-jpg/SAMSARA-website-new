@@ -1995,12 +1995,6 @@ const printResponse = await fetch(
    21. INITIALIZE WEBSITE
 ================================== */
 
-renderDashboard();
-renderHistory();
-renderAccount();
-updatePageCosts();
-
-loadFirebaseBalance();
 // LOGIN FUNCTION
 document.getElementById("loginForm").addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -2013,21 +2007,23 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
     try {
         await auth.signInWithEmailAndPassword(email, password);
-
         errorMessage.textContent = "";
 
     } catch (error) {
         console.error("Login error:", error);
-
         errorMessage.textContent = "Login failed. Please check your email and password.";
     }
- // CHECK IF A STUDENT IS LOGGED IN
+});
+
+
+// CHECK IF A STUDENT IS LOGGED IN
 const loginScreen = document.getElementById("loginScreen");
 const appScreen = document.querySelector(".app");
 
 appScreen.style.display = "none";
 
 auth.onAuthStateChanged(async function(user) {
+
     if (!user) {
         loginScreen.style.display = "flex";
         appScreen.style.display = "none";
@@ -2050,10 +2046,27 @@ auth.onAuthStateChanged(async function(user) {
             throw new Error(data.message || "Unable to load student account.");
         }
 
-        window.samsaraStudent = data;
+        // LOAD THE CORRECT STUDENT
+        activeStudentID = data.studentID;
 
+        account = loadAccount(activeStudentID);
+
+        account.studentId = data.studentID;
+        account.rfid = data.rfidID;
+        account.credits = Number(data.credits);
+
+        transactions = loadTransactions(activeStudentID);
+
+        // SHOW THE DASHBOARD
         loginScreen.style.display = "none";
         appScreen.style.display = "block";
+
+        renderDashboard();
+        renderHistory();
+        renderAccount();
+        updatePageCosts();
+
+        await loadFirebaseBalance();
 
         console.log("Logged-in student:", data.studentID);
 
@@ -2066,6 +2079,8 @@ auth.onAuthStateChanged(async function(user) {
             "Unable to load your account. Please try again.";
     }
 });
+
+
 });
 </script>
 
