@@ -2019,7 +2019,15 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
         errorMessage.textContent = "Login failed. Please check your email and password.";
     }
 });
-
+// LOGOUT FUNCTION
+document.getElementById("logoutButton").addEventListener("click", async function() {
+    try {
+        await auth.signOut();
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Unable to log out. Please try again.");
+    }
+});
 
 // CHECK IF A STUDENT IS LOGGED IN
 const loginScreen = document.getElementById("loginScreen");
