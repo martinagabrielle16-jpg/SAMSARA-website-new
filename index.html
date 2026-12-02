@@ -1,4 +1,1729 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAMSARA | Recycle • Earn • Print</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+:root {
+    --matcha: #778665;
+    --matcha-light: #e9eddf;
+    --matcha-dark: #394b35;
+    --gold: #d9b96f;
+    --gold-light: #f5ecd7;
+    --cream: #faf9f4;
+    --white: #ffffff;
+    --text: #394333;
+    --muted: #85877d;
+    --border: #e9e5da;
+    --green: #54734e;
+    --red: #b85c50;
+}
+
+body {
+    background: var(--cream);
+    color: var(--text);
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* LOGIN */
+
+.login-screen {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    padding: 20px;
+}
+
+.login-card {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+}
+
+.login-card h1 {
+    color: var(--matcha-dark);
+    margin-bottom: 10px;
+    letter-spacing: 3px;
+}
+
+.login-card p {
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.login-card button {
+    width: 100%;
+    padding: 14px;
+    background: var(--matcha);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.login-error {
+    color: #c0392b;
+    font-size: 13px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+/* APP */
+
+.app {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: var(--matcha);
+    color: white;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    padding: 8px 10px 25px;
+    border-bottom: 1px solid rgba(255,255,255,.25);
+    margin-bottom: 30px;
+}
+
+.brand-name {
+    font-size: 27px;
+    letter-spacing: 3px;
+}
+
+.brand-tagline {
+    color: #f0f0e8;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-top: 9px;
+}
+
+.nav-label {
+    color: #e3e7dc;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    padding: 0 12px;
+    margin-bottom: 13px;
+}
+
+.nav-button {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: white;
+    text-align: left;
+    padding: 14px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.nav-button:hover,
+.nav-button.active {
+    background: var(--gold-light);
+    color: var(--matcha-dark);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 20px 12px 0;
+    color: #edf0e7;
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+/* MAIN */
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.topbar h1 {
+    color: var(--matcha-dark);
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.student-chip {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 11px 16px;
+    border-radius: 30px;
+    color: var(--matcha-dark);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.logout-button {
+    margin-left: 12px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: var(--matcha-light);
+    color: var(--matcha-dark);
+    font-size: 11px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.section-title {
+    font-size: 18px;
+    color: var(--matcha-dark);
+    margin-bottom: 15px;
+}
+
+/* HERO */
+
+.hero {
+    background: var(--matcha-light);
+    color: var(--matcha-dark);
+    padding: 42px;
+    border-radius: 14px;
+    margin-bottom: 30px;
+}
+
+.hero-kicker {
+    color: #9b8064;
+    text-transform: uppercase;
+    letter-spacing: 1.7px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.hero h2 {
+    font-size: clamp(28px, 3vw, 38px);
+    line-height: 1.25;
+    margin-bottom: 13px;
+    font-weight: 600;
+}
+
+.hero h2 span {
+    color: var(--matcha);
+}
+
+.hero p {
+    color: #687260;
+    font-size: 13px;
+    line-height: 1.8;
+    max-width: 570px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 23px;
+    flex-wrap: wrap;
+}
+
+/* BUTTONS */
+
+.btn {
+    border: none;
+    padding: 12px 19px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.btn-primary {
+    background: var(--matcha);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--matcha-dark);
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: var(--matcha-dark);
+}
+
+.btn-light {
+    background: white;
+    color: var(--matcha-dark);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary {
+    background: var(--matcha-light);
+    color: var(--matcha-dark);
+}
+
+/* STEPS */
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 30px;
+}
+
+.step-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 19px 15px;
+}
+
+.step-number {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    color: #9b8064;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 13px;
+}
+
+.step-card h3 {
+    color: var(--matcha-dark);
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.step-card p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 23px;
+}
+
+.gold-card {
+    background: var(--gold-light);
+    border-color: #e9d9b2;
+}
+
+.card-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.card-value {
+    color: var(--matcha-dark);
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.card-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.gold-card .card-label,
+.gold-card .card-note {
+    color: var(--matcha-dark);
+}
+
+/* PANELS */
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.panel h3 {
+    font-size: 16px;
+    color: var(--matcha-dark);
+    margin-bottom: 8px;
+}
+
+.panel-description {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.shortcut {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 19px;
+}
+
+.shortcut p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* FORMS */
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--matcha-dark);
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-size: 13px;
+    color: var(--text);
+}
+
+input:focus {
+    outline: 2px solid rgba(168,184,138,.3);
+    border-color: var(--matcha);
+}
+
+input[type="file"],
+input[readonly] {
+    background: var(--cream);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.info-box {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 16px;
+    margin: 16px 0;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+/* PDF */
+
+.preview-box {
+    display: none;
+    border: 1px solid var(--border);
+    background: var(--cream);
+    padding: 18px;
+    border-radius: 10px;
+    margin: 18px 0;
+}
+
+.preview-box.visible {
+    display: block;
+}
+
+.preview-box h4 {
+    margin-bottom: 10px;
+    color: var(--matcha-dark);
+}
+
+.preview-box canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    max-height: 500px;
+    margin: 15px auto;
+    border: 1px solid var(--border);
+    background: white;
+}
+
+.preview-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+/* STATUS */
+
+.status-message {
+    display: none;
+    padding: 13px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.status-message.visible {
+    display: block;
+}
+
+.status-message.success {
+    background: #edf3e8;
+    color: #42623e;
+}
+
+.status-message.error {
+    background: #f9eae7;
+    color: #a12622;
+}
+
+.status-message.info {
+    background: #edf1e9;
+    color: var(--matcha-dark);
+}
+
+/* HISTORY */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+th {
+    text-align: left;
+    padding: 13px 10px;
+    background: var(--cream);
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+td {
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.positive {
+    color: var(--green);
+    font-weight: bold;
+}
+
+.negative {
+    color: var(--red);
+    font-weight: bold;
+}
+
+.pill {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    background: var(--matcha-light);
+    color: var(--matcha-dark);
+}
+
+.empty-state {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.demo-warning {
+    background: var(--gold-light);
+    border: 1px solid #e9d9b2;
+    color: #78633d;
+    padding: 13px 15px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    padding: 22px 0;
+    line-height: 1.8;
+}
+
+/* MOBILE */
+
+@media (max-width: 1000px) {
+    .steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cards {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 15px;
+    }
+
+    .brand {
+        padding-bottom: 14px;
+        margin-bottom: 15px;
+    }
+
+    .nav-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-menu {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+    }
+
+    .nav-button {
+        margin: 0;
+        padding: 11px;
+        font-size: 12px;
+    }
+
+    .main {
+        padding: 18px;
+    }
+
+    .hero {
+        padding: 25px;
+    }
+
+    .cards,
+    .steps,
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .shortcut {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .card-value {
+        font-size: 25px;
+    }
+
+    .student-chip {
+        border-radius: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <h1>SAMSARA</h1>
+        <p>Recycle • Earn • Print</p>
+
+        <form id="loginForm">
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Email address"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="loginButton">Log In</button>
+            <div class="login-error" id="loginError" role="alert"></div>
+        </form>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+
+<div class="app" id="appScreen">
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-name">SAMSARA</div>
+        <div class="brand-tagline">Recycle • Earn • Print</div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav class="nav-menu">
+        <button class="nav-button active" data-page="dashboard">Dashboard</button>
+        <button class="nav-button" data-page="print">Start Printing</button>
+        <button class="nav-button" data-page="history">Transaction History</button>
+        <button class="nav-button" data-page="account">My Account</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <strong>SAMSARA</strong><br>
+        Recycle responsibly.<br>
+        Earn credits. Print smarter.
+    </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSubtitle">A more sustainable school starts with you.</p>
+    </div>
+
+    <div class="student-chip">
+        Student ID: <span id="studentIdDisplay"></span>
+        <button class="logout-button" id="logoutButton" type="button">
+            Logout
+        </button>
+    </div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="page active" id="dashboard">
+
+    <div class="hero">
+        <div class="hero-kicker">A More Sustainable School</div>
+
+        <h2>Recycle Today,<br><span>Print Tomorrow.</span></h2>
+
+        <p>
+            SAMSARA rewards responsible recycling with printing credits
+            for school needs. Turn recyclable materials into useful
+            credits and help create a cleaner campus.
+        </p>
+
+        <div class="hero-buttons">
+            <button class="btn btn-gold" data-goto="print">Start Printing</button>
+            <button class="btn btn-light" data-goto="history">View Transactions</button>
+        </div>
+    </div>
+
+    <h2 class="section-title">How to Use SAMSARA</h2>
+
+    <div class="steps">
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Tap Your RFID</h3>
+            <p>Tap your registered RFID card at the recycling station.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Log In</h3>
+            <p>Use your registered student account to access your credits.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Upload Your File</h3>
+            <p>Upload your PDF document and preview it before printing.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">4</div>
+            <h3>Print Your Document</h3>
+            <p>Check your required credits and submit your print request.</p>
+        </div>
+    </div>
+
+    <h2 class="section-title">Your Overview</h2>
+
+    <div class="cards">
+        <div class="card gold-card">
+            <div class="card-label">Available Printing Credits</div>
+            <div class="card-value" id="dashboardCredits">0</div>
+            <div class="card-note">1 credit per page per copy</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Pages Printed</div>
+            <div class="card-value" id="dashboardPrinted">0</div>
+            <div class="card-note">Total pages in recorded transactions</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Recycling Transactions</div>
+            <div class="card-value" id="dashboardRecycling">0</div>
+            <div class="card-note">Recycling station transactions recorded</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="shortcut">
+            <div>
+                <h3>Ready to print?</h3>
+                <p>Upload a PDF, review your pages, and check the credits needed.</p>
+            </div>
+            <button class="btn btn-primary" data-goto="print">Start Printing</button>
+        </div>
+    </div>
+
+    <div class="demo-warning">
+        <strong>Prototype notice:</strong>
+        Your backend must be running and reachable for PDF uploads and
+        printing. This test version checks credits but does not deduct them.
+    </div>
+
+</section>
+
+<!-- PRINT PAGE -->
+
+<section class="page" id="print">
+
+    <div class="panel">
+        <h3>Print a Document</h3>
+
+        <p class="panel-description">
+            Upload your PDF and review the credit cost before submitting.
+        </p>
+
+        <div class="form-group">
+            <label for="pdfFile">Select PDF File</label>
+            <input type="file" id="pdfFile" accept="application/pdf,.pdf">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="copies">Number of Copies</label>
+                <input type="number" id="copies" min="1" max="2" value="1">
+            </div>
+
+            <div class="form-group">
+                <label for="printMode">Printing Mode</label>
+                <input id="printMode" type="text" value="Black and White" readonly>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>Credit rate:</strong> 1 credit per page per copy.<br>
+            <strong>Example:</strong> 5 pages × 2 copies = 10 credits.<br>
+            <strong>Test limit:</strong> Maximum of 2 copies.
+        </div>
+
+        <button class="btn btn-primary" id="previewButton">
+            Upload and Preview PDF
+        </button>
+
+        <div class="preview-box" id="previewBox">
+            <h4>Document Preview</h4>
+            <p id="pdfInfo" class="panel-description"></p>
+
+            <canvas id="pdfCanvas"></canvas>
+
+            <div class="preview-controls">
+                <button class="btn btn-secondary" id="previousPage" disabled>
+                    Previous
+                </button>
+
+                <span id="pageIndicator">Page 1 of 1</span>
+
+                <button class="btn btn-secondary" id="nextPage" disabled>
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <div class="info-box" id="costBox" style="display:none;">
+            <strong>Pages in document:</strong> <span id="pageCount">0</span><br>
+            <strong>Copies:</strong> <span id="copyCount">1</span><br>
+            <strong>Total pages:</strong> <span id="totalPageCount">0</span><br>
+            <strong>Required credits:</strong> <span id="requiredCredits">0</span><br>
+            <strong>Available credits:</strong> <span id="availableCredits">0</span><br>
+            <strong>Remaining credits:</strong> <span id="remainingCredits">0</span>
+        </div>
+
+        <div class="status-message" id="printMessage"></div>
+
+        <button class="btn btn-gold" id="submitPrint" disabled>
+            Print Document
+        </button>
+    </div>
+
+</section>
+
+<!-- HISTORY -->
+
+<section class="page" id="history">
+
+    <div class="panel">
+        <h3>Transaction History</h3>
+
+        <p class="panel-description">
+            Review your recorded transactions.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Transaction</th>
+                        <th>Details</th>
+                        <th>Credits</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- ACCOUNT -->
+
+<section class="page" id="account">
+
+    <div class="panel">
+        <h3>My Account</h3>
+
+        <p class="panel-description">
+            View your student account details.
+        </p>
+
+        <div class="form-group">
+            <label for="studentName">Student Name</label>
+            <input type="text" id="studentName" value="Student">
+        </div>
+
+        <div class="form-group">
+            <label for="studentId">Student ID</label>
+            <input type="text" id="studentId" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="rfidNumber">RFID Card ID</label>
+            <input type="text" id="rfidNumber" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="accountCredits">Available Printing Credits</label>
+            <input type="text" id="accountCredits" readonly>
+        </div>
+
+        <button class="btn btn-primary" id="saveAccount">
+            Save Profile
+        </button>
+
+        <div class="status-message" id="accountMessage"></div>
+    </div>
+
+</section>
+
+<footer class="footer">
+    SAMSARA — Recycle • Earn • Print<br>
+    Student Printing-Credit System Prototype
+</footer>
+
+</main>
+</div>
+
+<script>
+
+/* ==================================
+   1. CONFIGURATION
+================================== */
+
+if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDjxKZtp2RYJJYtoon3PGmvfcuuU5KIk",
+    authDomain: "samsara-9fa68.firebaseapp.com",
+    projectId: "samsara-9fa68",
+    storageBucket: "samsara-9fa68.firebasestorage.app",
+    messagingSenderId: "23507713401",
+    appId: "1:23507713401:web:8826eac233e14c17c8c3a8",
+    measurementId: "G-5NR9H6439N"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+
+const API_BASE_URL = "http://127.0.0.1:3000";
+
+/* ==================================
+   2. ACCOUNT DATA
+================================== */
+
+const DEFAULT_ACCOUNT = {
+    name: "Student",
+    studentId: "",
+    rfid: "",
+    credits: 0
+};
+
+let activeStudentID = null;
+let account = { ...DEFAULT_ACCOUNT };
+let transactions = [];
+
+let pdfDocument = null;
+let pdfPageCount = 0;
+let currentPdfPage = 1;
+
+/* ==================================
+   3. STUDENT-SPECIFIC LOCAL STORAGE
+================================== */
+
+function loadAccount(studentID) {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(`samsaraAccount_${studentID}`)
+        );
+
+        return {
+            ...DEFAULT_ACCOUNT,
+            ...(saved || {})
+        };
+    } catch {
+        return { ...DEFAULT_ACCOUNT };
+    }
+}
+
+function loadTransactions(studentID) {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(`samsaraTransactions_${studentID}`)
+        );
+
+        return Array.isArray(saved) ? saved : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveData() {
+    if (!activeStudentID) return;
+
+    localStorage.setItem(
+        `samsaraAccount_${activeStudentID}`,
+        JSON.stringify(account)
+    );
+
+    localStorage.setItem(
+        `samsaraTransactions_${activeStudentID}`,
+        JSON.stringify(transactions)
+    );
+}
+
+/* ==================================
+   4. MESSAGES
+================================== */
+
+function showMessage(id, message, type) {
+    const element = document.getElementById(id);
+
+    element.textContent = message;
+    element.className = "status-message visible " + type;
+}
+
+function clearPrintMessage() {
+    const element = document.getElementById("printMessage");
+
+    element.textContent = "";
+    element.className = "status-message";
+}
+
+/* ==================================
+   5. AUTHENTICATED SERVER REQUESTS
+================================== */
+
+async function authenticatedFetch(endpoint, options = {}) {
+    if (!auth.currentUser) {
+        throw new Error("Please log in first.");
+    }
+
+    const token = await auth.currentUser.getIdToken();
+
+    const headers = {
+        ...(options.headers || {}),
+        "Authorization": `Bearer ${token}`
+    };
+
+    const response = await fetch(
+        `${API_BASE_URL}${endpoint}`,
+        {
+            ...options,
+            headers
+        }
+    );
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("The server returned an invalid response.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "The server request failed.");
+    }
+
+    return data;
+}
+
+/* ==================================
+   6. LOAD STUDENT CREDITS
+================================== */
+
+async function checkFirebaseCredits(requiredCredits) {
+    if (
+        !Number.isInteger(requiredCredits) ||
+        requiredCredits < 1
+    ) {
+        throw new Error("Invalid required credit amount.");
+    }
+
+    const data = await authenticatedFetch(
+        "/check-credits",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                requiredCredits: requiredCredits
+            })
+        }
+    );
+
+    account.credits = Number(data.availableCredits);
+
+    if (!Number.isFinite(account.credits)) {
+        throw new Error("Invalid credit balance received from server.");
+    }
+
+    renderDashboard();
+    renderAccount();
+    updatePageCosts();
+
+    return data;
+}
+
+async function loadFirebaseBalance() {
+    try {
+        await checkFirebaseCredits(1);
+
+        showMessage(
+            "printMessage",
+            "Firebase connected! Your balance is " +
+            account.credits + " credits.",
+            "success"
+        );
+    } catch (error) {
+        showMessage(
+            "printMessage",
+            "Could not retrieve your credits: " + error.message,
+            "error"
+        );
+    }
+}
+
+/* ==================================
+   7. NAVIGATION
+================================== */
+
+const pageTitles = {
+    dashboard: [
+        "Dashboard",
+        "A more sustainable school starts with you."
+    ],
+    print: [
+        "Start Printing",
+        "Upload and preview your document before printing."
+    ],
+    history: [
+        "Transaction History",
+        "Review your recorded transactions."
+    ],
+    account: [
+        "My Account",
+        "View your student account."
+    ]
+};
+
+function navigateTo(pageName) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === pageName);
+    });
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === pageName
+        );
+    });
+
+    const title = pageTitles[pageName] || pageTitles.dashboard;
+
+    document.getElementById("pageTitle").textContent = title[0];
+    document.getElementById("pageSubtitle").textContent = title[1];
+
+    if (pageName === "history") renderHistory();
+    if (pageName === "account") renderAccount();
+    if (pageName === "dashboard") renderDashboard();
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => {
+        navigateTo(button.dataset.page);
+    });
+});
+
+document.querySelectorAll("[data-goto]").forEach(button => {
+    button.addEventListener("click", () => {
+        navigateTo(button.dataset.goto);
+    });
+});
+
+/* ==================================
+   8. DASHBOARD
+================================== */
+
+function renderDashboard() {
+    document.getElementById("studentIdDisplay").textContent =
+        account.studentId;
+
+    document.getElementById("dashboardCredits").textContent =
+        account.credits;
+
+    const printed = transactions
+        .filter(t => t.type === "Printing")
+        .reduce((sum, t) => sum + (Number(t.pages) || 0), 0);
+
+    const recycling = transactions.filter(
+        t => t.type === "Recycling"
+    ).length;
+
+    document.getElementById("dashboardPrinted").textContent = printed;
+    document.getElementById("dashboardRecycling").textContent = recycling;
+}
+
+/* ==================================
+   9. TRANSACTION HISTORY
+================================== */
+
+function renderHistory() {
+    const tbody = document.getElementById("historyBody");
+
+    tbody.innerHTML = "";
+
+    if (transactions.length === 0) {
+        tbody.innerHTML =
+            '<tr><td colspan="5" class="empty-state">' +
+            'No transactions recorded yet.' +
+            '</td></tr>';
+        return;
+    }
+
+    [...transactions].reverse().forEach(transaction => {
+        const row = document.createElement("tr");
+
+        const values = [
+            transaction.date || "",
+            transaction.type || "",
+            transaction.details || "",
+            (transaction.type === "Printing" ? "-" : "+") +
+                (transaction.credits || 0),
+            transaction.status || "Recorded"
+        ];
+
+        values.forEach((value, index) => {
+            const cell = document.createElement("td");
+
+            if (index === 4) {
+                const pill = document.createElement("span");
+                pill.className = "pill";
+                pill.textContent = value;
+                cell.appendChild(pill);
+            } else {
+                cell.textContent = value;
+            }
+
+            if (index === 3) {
+                cell.className =
+                    transaction.type === "Printing"
+                        ? "negative"
+                        : "positive";
+            }
+
+            row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+    });
+}
+
+/* ==================================
+   10. ACCOUNT
+================================== */
+
+function renderAccount() {
+    document.getElementById("studentName").value = account.name;
+    document.getElementById("studentId").value = account.studentId;
+    document.getElementById("rfidNumber").value = account.rfid;
+    document.getElementById("accountCredits").value = account.credits;
+}
+
+document.getElementById("saveAccount").addEventListener("click", () => {
+    const name = document.getElementById("studentName").value.trim();
+
+    if (!name) {
+        showMessage("accountMessage", "Enter a student name.", "error");
+        return;
+    }
+
+    account.name = name;
+
+    saveData();
+    renderDashboard();
+    renderAccount();
+
+    showMessage(
+        "accountMessage",
+        "Profile saved in this browser.",
+        "success"
+    );
+});
+
+/* ==================================
+   11. PDF FILE SELECTION
+================================== */
+
+document.getElementById("pdfFile").addEventListener("change", () => {
+    pdfDocument = null;
+    pdfPageCount = 0;
+    currentPdfPage = 1;
+
+    document.getElementById("previewBox").classList.remove("visible");
+    document.getElementById("costBox").style.display = "none";
+    document.getElementById("submitPrint").disabled = true;
+
+    clearPrintMessage();
+});
+
+/* ==================================
+   12. PDF PREVIEW
+================================== */
+
+document.getElementById("previewButton").addEventListener(
+    "click",
+    async () => {
+        clearPrintMessage();
+
+        const file = document.getElementById("pdfFile").files[0];
+
+        if (!file) {
+            showMessage("printMessage", "Please select a PDF file first.", "error");
+            return;
+        }
+
+        if (
+            file.type !== "application/pdf" &&
+            !file.name.toLowerCase().endsWith(".pdf")
+        ) {
+            showMessage("printMessage", "Please select a valid PDF.", "error");
+            return;
+        }
+
+        if (!window.pdfjsLib) {
+            showMessage("printMessage", "PDF preview library failed to load.", "error");
+            return;
+        }
+
+        const previewButton = document.getElementById("previewButton");
+        previewButton.disabled = true;
+
+        try {
+            const buffer = await file.arrayBuffer();
+
+            pdfDocument = await pdfjsLib.getDocument({
+                data: buffer
+            }).promise;
+
+            pdfPageCount = pdfDocument.numPages;
+            currentPdfPage = 1;
+
+            document.getElementById("pdfInfo").textContent =
+                file.name + " — " + pdfPageCount + " page(s)";
+
+            document.getElementById("previewBox").classList.add("visible");
+
+            updatePageCosts();
+            await renderPdfPage(currentPdfPage);
+
+            document.getElementById("submitPrint").disabled = false;
+
+            showMessage(
+                "printMessage",
+                "PDF preview ready. Check your pages and required credits.",
+                "success"
+            );
+
+        } catch (error) {
+            pdfDocument = null;
+
+            showMessage(
+                "printMessage",
+                "The PDF could not be opened: " + error.message,
+                "error"
+            );
+
+        } finally {
+            previewButton.disabled = false;
+        }
+    }
+);
+
+/* ==================================
+   13. RENDER PDF PAGE
+================================== */
+
+async function renderPdfPage(pageNumber) {
+    if (!pdfDocument) return;
+
+    const page = await pdfDocument.getPage(pageNumber);
+    const canvas = document.getElementById("pdfCanvas");
+    const context = canvas.getContext("2d");
+
+    const viewport = page.getViewport({ scale: 1.2 });
+
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+
+    await page.render({
+        canvasContext: context,
+        viewport: viewport
+    }).promise;
+
+    document.getElementById("pageIndicator").textContent =
+        "Page " + pageNumber + " of " + pdfPageCount;
+
+    document.getElementById("previousPage").disabled =
+        pageNumber <= 1;
+
+    document.getElementById("nextPage").disabled =
+        pageNumber >= pdfPageCount;
+}
+
+/* ==================================
+   14. PDF PAGE CONTROLS
+================================== */
+
+document.getElementById("previousPage").addEventListener(
+    "click",
+    async () => {
+        if (pdfDocument && currentPdfPage > 1) {
+            currentPdfPage--;
+            await renderPdfPage(currentPdfPage);
+        }
+    }
+);
+
+document.getElementById("nextPage").addEventListener(
+    "click",
+    async () => {
+        if (pdfDocument && currentPdfPage < pdfPageCount) {
+            currentPdfPage++;
+            await renderPdfPage(currentPdfPage);
+        }
+    }
+);
+
+/* ==================================
+   15. CREDIT CALCULATION
+================================== */
+
+document.getElementById("copies").addEventListener("input", () => {
+    updatePageCosts();
+    clearPrintMessage();
+});
+
+function updatePageCosts() {
+    const input = document.getElementById("copies");
+
+    let copies = Number.parseInt(input.value, 10);
+
+    if (!Number.isFinite(copies) || copies < 1) copies = 1;
+    if (copies > 2) copies = 2;
+
+    input.value = copies;
+
+    const totalPages = pdfPageCount * copies;
+    const required = totalPages;
+
+    document.getElementById("pageCount").textContent = pdfPageCount;
+    document.getElementById("copyCount").textContent = copies;
+    document.getElementById("totalPageCount").textContent = totalPages;
+    document.getElementById("requiredCredits").textContent = required;
+    document.getElementById("availableCredits").textContent = account.credits;
+
+    document.getElementById("remainingCredits").textContent =
+        Math.max(0, account.credits - required);
+
+    document.getElementById("costBox").style.display =
+        pdfPageCount > 0 ? "block" : "none";
+}
+
+/* ==================================
+   16. UPLOAD PDF
+================================== */
+
+async function uploadPdfToServer(file) {
+    const formData = new FormData();
+    formData.append("pdf", file);
+
+    const data = await authenticatedFetch(
+        "/upload-pdf",
+        {
+            method: "POST",
+            body: formData
+        }
+    );
+
+    if (!data.file || !data.file.savedName) {
+        throw new Error("The server did not return the uploaded filename.");
+    }
+
+    return data.file.savedName;
+}
+
+/* ==================================
+   17. PRINT REQUEST
+================================== */
+
+document.getElementById("submitPrint").addEventListener(
+    "click",
+    async () => {
+        if (!pdfDocument || pdfPageCount < 1) {
+            showMessage("printMessage", "Upload and preview a PDF first.", "error");
+            return;
+        }
+
+        const copies = Number.parseInt(
+            document.getElementById("copies").value,
+            10
+        );
+
+        if (!Number.isInteger(copies) || copies < 1 || copies > 2) {
+            showMessage(
+                "printMessage",
+                "For this test, select 1 or 2 copies only.",
+                "error"
+            );
+            return;
+        }
+
+        const requiredCredits = pdfPageCount * copies;
+        const button = document.getElementById("submitPrint");
+
+        button.disabled = true;
+
+        try {
+            showMessage(
+                "printMessage",
+                "Checking your Firebase credit balance...",
+                "info"
+            );
+
+            const result = await checkFirebaseCredits(requiredCredits);
+
+            if (!result.enoughCredits) {
+                showMessage(
+                    "printMessage",
+                    "Insufficient credits. Available: " +
+                    result.availableCredits +
+                    ". Required: " + requiredCredits + ".",
+                    "error"
+                );
+                return;
+            }
+
+            const file = document.getElementById("pdfFile").files[0];
+
+            if (!file) {
+                throw new Error("Please select a PDF file first.");
+            }
+
+            const confirmation = confirm(
+                "You are about to submit a real print job.\n\n" +
+                "Pages: " + pdfPageCount + "\n" +
+                "Copies: " + copies + "\n" +
+                "Total printed pages: " + requiredCredits + "\n\n" +
+                "This test checks credits but does NOT deduct them.\n\n" +
+                "Continue?"
+            );
+
+            if (!confirmation) return;
+
+            showMessage(
+                "printMessage",
+                "Uploading your PDF to the SAMSARA server...",
+                "info"
+            );
+
+            const filename = await uploadPdfToServer(file);
+
+            showMessage(
+                "printMessage",
+                "Sending your PDF to the Epson L120...",
+                "info"
+            );
+
+            const printResult = await authenticatedFetch(
+                "/print-pdf",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        filename: filename,
+                        copies: copies
+                    })
+                }
+            );
+
+            showMessage(
+                "printMessage",
+                "Print job submitted successfully! " +
+                printResult.pageCount +
+                " pages, " +
+                printResult.copies +
+                " copy/copies. No credits were deducted during this test.",
+                "success"
+            );
+
+        } catch (error) {
+            showMessage(
+                "printMessage",
+                "Printing process failed: " + error.message,
+                "error"
+            );
+
+        } finally {
+            button.disabled = false;
+        }
+    }
+);
+
 /* ==================================
    18. LOGIN
 ================================== */
@@ -34,3 +1759,89 @@ document.getElementById("loginForm").addEventListener(
         }
     }
 );
+
+/* ==================================
+   19. LOGOUT
+================================== */
+
+document.getElementById("logoutButton").addEventListener(
+    "click",
+    async () => {
+        try {
+            await auth.signOut();
+        } catch (error) {
+            console.error("Logout error:", error);
+            alert("Unable to log out. Please try again.");
+        }
+    }
+);
+
+/* ==================================
+   20. CHECK LOGGED-IN STUDENT
+================================== */
+
+auth.onAuthStateChanged(async user => {
+    if (!user) {
+        activeStudentID = null;
+        account = { ...DEFAULT_ACCOUNT };
+        transactions = [];
+
+        loginScreen.style.display = "flex";
+        appScreen.style.display = "none";
+
+        return;
+    }
+
+    try {
+        loginScreen.style.display = "none";
+        appScreen.style.display = "none";
+
+        const data = await authenticatedFetch("/me", {
+            method: "GET"
+        });
+
+        if (!data.studentID) {
+            throw new Error("No student ID was returned by the server.");
+        }
+
+        activeStudentID = data.studentID;
+
+        account = loadAccount(activeStudentID);
+
+        account.studentId = data.studentID;
+        account.rfid = data.rfidID || "";
+        account.credits = Number(data.credits);
+
+        if (!Number.isFinite(account.credits)) {
+            throw new Error("Invalid credit balance returned by server.");
+        }
+
+        transactions = loadTransactions(activeStudentID);
+
+        saveData();
+
+        appScreen.style.display = "flex";
+
+        renderDashboard();
+        renderHistory();
+        renderAccount();
+        updatePageCosts();
+
+        await loadFirebaseBalance();
+
+        console.log("Logged-in student:", data.studentID);
+
+    } catch (error) {
+        console.error("Account loading error:", error);
+
+        document.getElementById("loginError").textContent =
+            "Unable to load your account: " + error.message;
+
+        await auth.signOut();
+    }
+});
+
+</script>
+
+</body>
+</html>
