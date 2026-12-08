@@ -1798,7 +1798,7 @@ auth.onAuthStateChanged(async user => {
     try {
         loginScreen.style.display = "none";
         appScreen.style.display = "none";
-
+console.log("Currently logged-in UID:", user.uid);
         const snapshot = await db.collection("Students")
             .where("authuid", "==", user.uid)
             .where("active", "==", true)
