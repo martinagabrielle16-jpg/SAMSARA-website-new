@@ -1804,40 +1804,78 @@ document.getElementById("logoutButton").addEventListener(
 ================================== */
 
 auth.onAuthStateChanged(async user => {
+
     if (!user) {
         activeStudentID = null;
+        studentDocRef = null;
         account = { ...DEFAULT_ACCOUNT };
         transactions = [];
 
         loginScreen.style.display = "flex";
         appScreen.style.display = "none";
-
         return;
     }
 
-    // Show the website after successful Firebase login.
-    loginScreen.style.display = "none";
-    appScreen.style.display = "flex";
+    try {
+        const snapshot = await db.collection("Students")
+            .where("authUid", "==", user.uid)
+            .where("active", "==", true)
+            .get();
 
-    // Temporary local dashboard while the Raspberry Pi connection
-    // is being fixed.
-    activeStudentID = user.uid;
+        if (snapshot.empty) {
+            throw new Error("No matching student account found.");
+        }
 
-    account = {
-        ...DEFAULT_ACCOUNT,
-        studentId: user.uid
-    };
+        if (snapshot.size > 1) {
+            throw new Error("Multiple student accounts found.");
+        }
 
-    transactions = [];
+        const studentDoc = snapshot.docs[0];
+        const data = studentDoc.data();
 
-    renderDashboard();
-    renderHistory();
-    renderAccount();
-    updatePageCosts();
+        studentDocRef = studentDoc.ref;
 
-    console.log("Website opened successfully:", user.email);
+        activeStudentID = data.StudentID;
+
+        account = {
+            ...DEFAULT_ACCOUNT,
+            studentId: String(data.StudentID || ""),
+            rfid: String(data.rfidID || ""),
+            credits: Number(data.credits) || 0,
+            name: data.name || "Student"
+        };
+
+        if (!activeStudentID) {
+            throw new Error("StudentID is missing.");
+        }
+
+        transactions = loadTransactions(activeStudentID);
+
+        loginScreen.style.display = "none";
+        appScreen.style.display = "flex";
+
+        renderDashboard();
+        renderHistory();
+        renderAccount();
+        updatePageCosts();
+
+        console.log("Student ID:", activeStudentID);
+        console.log("RFID:", account.rfid);
+        console.log("Credits:", account.credits);
+
+    } catch (error) {
+        console.error("Account loading error:", error);
+
+        studentDocRef = null;
+        activeStudentID = null;
+
+        appScreen.style.display = "none";
+        loginScreen.style.display = "flex";
+
+        document.getElementById("loginError").textContent =
+            "Account loading error: " + error.message;
+    }
 });
-
 
 
 </script>
