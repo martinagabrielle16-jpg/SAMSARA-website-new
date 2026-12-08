@@ -398,7 +398,9 @@ const firebaseConfig = {
     measurementId: "G-5NR9H6439N"
 };
 
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
 
 const auth = firebase.auth();
 const db = firebase.firestore();
@@ -423,6 +425,9 @@ let transactions = [];
 let pdfDocument = null;
 let pdfPageCount = 0;
 let currentPdfPage = 1;
+
+const loginScreen = document.getElementById("loginScreen");
+const appScreen = document.getElementById("appScreen");
 
 /* ==================================
    3. STUDENT-SPECIFIC LOCAL STORAGE
@@ -946,9 +951,6 @@ document.getElementById("submitPrint").addEventListener("click", async () => {
    18. LOGIN
 ================================== */
 
-const loginScreen = document.getElementById("loginScreen");
-const appScreen = document.getElementById("appScreen");
-
 document.getElementById("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
 
@@ -985,17 +987,19 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 });
 
 /* ==================================
-   20. CHECK LOGGED-IN STUDENT
+   20. LOAD STUDENT ACCOUNT
 ================================== */
 
 auth.onAuthStateChanged(async user => {
+
     if (!user) {
         activeStudentID = null;
         account = { ...DEFAULT_ACCOUNT };
         transactions = [];
 
-        loginScreen.style.display = "flex";
         appScreen.style.display = "none";
+        loginScreen.style.display = "flex";
+
         return;
     }
 
@@ -1003,32 +1007,24 @@ auth.onAuthStateChanged(async user => {
         loginScreen.style.display = "none";
         appScreen.style.display = "none";
 
-        console.log("Currently logged-in UID:", user.uid);
+        console.log("Logged-in UID:", user.uid);
+        console.log("Firebase project:", db.app.options.projectId);
 
-        // TEMPORARY TEST: Read STU01 directly
-        console.log("Auth current user:", auth.currentUser);
-console.log("Auth UID:", auth.currentUser?.uid);
-console.log("Firestore app project:", db.app.options.projectId);
-        const testDoc = await db.collection("Students")
-            .doc("STU01")
+        // Find the student document linked to this Firebase UID.
+        const snapshot = await db.collection("Students")
+            .where("authuid", "==", user.uid)
+            .limit(1)
             .get();
 
-        console.log("STU01 document exists:", testDoc.exists);
+        console.log("Matching student documents:", snapshot.size);
 
-        if (!testDoc.exists) {
-            throw new Error("STU01 document does not exist.");
+        if (snapshot.empty) {
+            throw new Error(
+                "No student account is linked to this login UID. Check the authuid field in Firestore."
+            );
         }
 
-        const studentData = testDoc.data();
-
-        console.log("Firestore authuid:", studentData.authuid);
-        console.log("Logged-in UID:", user.uid);
-        console.log("UID matches:", studentData.authuid === user.uid);
-        console.log("Active:", studentData.active);
-
-        if (studentData.authuid !== user.uid) {
-            throw new Error("STU01 authuid does not match this login.");
-        }
+        const studentData = snapshot.docs[0].data();
 
         if (studentData.active !== true) {
             throw new Error("Your student account is inactive.");
@@ -1036,7 +1032,17 @@ console.log("Firestore app project:", db.app.options.projectId);
 
         const credits = Number(studentData.credits);
 
+        if (!studentData.studentid) {
+            throw new Error("Student ID is missing in Firestore.");
+        }
+
+        if (!Number.isFinite(credits) || credits < 0) {
+            throw new Error("Invalid credit balance in Firestore.");
+        }
+
+        // Load the correct student's account.
         activeStudentID = studentData.studentid;
+
         account = loadAccount(activeStudentID);
 
         account.studentId = studentData.studentid;
@@ -1044,26 +1050,38 @@ console.log("Firestore app project:", db.app.options.projectId);
         account.credits = credits;
 
         transactions = loadTransactions(activeStudentID);
-        saveData();
 
-        appScreen.style.display = "flex";
+        saveData();
 
         renderDashboard();
         renderHistory();
         renderAccount();
         updatePageCosts();
 
-        console.log("Logged-in student:", activeStudentID);
-        console.log("Firestore credits:", credits);
+        appScreen.style.display = "flex";
+        loginScreen.style.display = "none";
+
+        console.log("Student account loaded:", activeStudentID);
+        console.log("Available credits:", credits);
 
     } catch (error) {
         console.error("Account loading error:", error);
 
+        // Restore the login screen instead of leaving a blank page.
+        appScreen.style.display = "none";
+        loginScreen.style.display = "flex";
+
         document.getElementById("loginError").textContent =
             "Unable to load your account: " + error.message;
+
+        // Sign out so the student can try logging in again.
+        try {
+            await auth.signOut();
+        } catch (signOutError) {
+            console.error("Sign-out error:", signOutError);
+        }
     }
 });
-
 
 </script>
 
