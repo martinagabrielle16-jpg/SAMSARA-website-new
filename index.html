@@ -1798,25 +1798,35 @@ auth.onAuthStateChanged(async user => {
         loginScreen.style.display = "none";
         appScreen.style.display = "none";
 
-        const data = await authenticatedFetch("/me", {
-            method: "GET"
-        });
+        const snapshot = await db.collection("Students")
+            .where("authuid", "==", user.uid)
+            .where("active", "==", true)
+            .limit(1)
+            .get();
 
-        if (!data.studentID) {
-            throw new Error("No student ID was returned by the server.");
+        if (snapshot.empty) {
+            throw new Error("No active student account is linked to this login.");
         }
 
-        activeStudentID = data.studentID;
+        const studentData = snapshot.docs[0].data();
+
+        const credits = Number(studentData.credits);
+
+        if (!studentData.studentid) {
+            throw new Error("Student ID is missing in Firestore.");
+        }
+
+        if (!Number.isFinite(credits) || credits < 0) {
+            throw new Error("Invalid credit balance in Firestore.");
+        }
+
+        activeStudentID = studentData.studentid;
 
         account = loadAccount(activeStudentID);
 
-        account.studentId = data.studentID;
-        account.rfid = data.rfidID || "";
-        account.credits = Number(data.credits);
-
-        if (!Number.isFinite(account.credits)) {
-            throw new Error("Invalid credit balance returned by server.");
-        }
+        account.studentId = studentData.studentid;
+        account.rfid = studentData.rfidid || "";
+        account.credits = credits;
 
         transactions = loadTransactions(activeStudentID);
 
@@ -1829,9 +1839,8 @@ auth.onAuthStateChanged(async user => {
         renderAccount();
         updatePageCosts();
 
-        await loadFirebaseBalance();
-
-        console.log("Logged-in student:", data.studentID);
+        console.log("Logged-in student:", activeStudentID);
+        console.log("Firestore credits:", credits);
 
     } catch (error) {
         console.error("Account loading error:", error);
@@ -1842,6 +1851,7 @@ auth.onAuthStateChanged(async user => {
         await auth.signOut();
     }
 });
+
 
 </script>
 
