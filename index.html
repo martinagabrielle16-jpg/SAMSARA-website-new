@@ -1799,6 +1799,17 @@ auth.onAuthStateChanged(async user => {
         loginScreen.style.display = "none";
         appScreen.style.display = "none";
 console.log("Currently logged-in UID:", user.uid);
+        const testDoc = await db.collection("Students").doc("STU01").get();
+
+console.log("STU01 exists:", testDoc.exists);
+
+if (testDoc.exists) {
+    const testData = testDoc.data();
+
+    console.log("UID matches:", testData.authuid === user.uid);
+    console.log("Active value:", testData.active);
+    console.log("Active type:", typeof testData.active);
+}
         const snapshot = await db.collection("Students")
             .where("authuid", "==", user.uid)
             .where("active", "==", true)
