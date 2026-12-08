@@ -1005,54 +1005,35 @@ auth.onAuthStateChanged(async user => {
 
         console.log("Currently logged-in UID:", user.uid);
 
-        /*
-          IMPORTANT:
-          Search by authuid only.
-          The Firestore rules allow the signed-in student
-          to read only documents whose authuid matches their UID.
-        */
-const testDoc = await db.collection("Students")
-    .doc("STU01")
-    .get();
+        // TEMPORARY TEST: Read STU01 directly
+        const testDoc = await db.collection("Students")
+            .doc("STU01")
+            .get();
 
-console.log("STU01 document exists:", testDoc.exists);
+        console.log("STU01 document exists:", testDoc.exists);
 
-if (testDoc.exists) {
-    const data = testDoc.data();
-
-    console.log("Firestore authuid:", data.authuid);
-    console.log("Logged-in UID:", user.uid);
-    console.log("UID matches:", data.authuid === user.uid);
-    console.log("Active:", data.active);
-}
-
-        console.log("Matching student documents:", snapshot.size);
-
-        if (snapshot.empty) {
-            throw new Error(
-                "No student account is linked to this login UID. Check the authuid field in Firestore."
-            );
+        if (!testDoc.exists) {
+            throw new Error("STU01 document does not exist.");
         }
 
-        const studentData = snapshot.docs[0].data();
+        const studentData = testDoc.data();
 
-        // Check account status after finding the matching document.
+        console.log("Firestore authuid:", studentData.authuid);
+        console.log("Logged-in UID:", user.uid);
+        console.log("UID matches:", studentData.authuid === user.uid);
+        console.log("Active:", studentData.active);
+
+        if (studentData.authuid !== user.uid) {
+            throw new Error("STU01 authuid does not match this login.");
+        }
+
         if (studentData.active !== true) {
             throw new Error("Your student account is inactive.");
         }
 
         const credits = Number(studentData.credits);
 
-        if (!studentData.studentid) {
-            throw new Error("Student ID is missing in Firestore.");
-        }
-
-        if (!Number.isFinite(credits) || credits < 0) {
-            throw new Error("Invalid credit balance in Firestore.");
-        }
-
         activeStudentID = studentData.studentid;
-
         account = loadAccount(activeStudentID);
 
         account.studentId = studentData.studentid;
@@ -1060,7 +1041,6 @@ if (testDoc.exists) {
         account.credits = credits;
 
         transactions = loadTransactions(activeStudentID);
-
         saveData();
 
         appScreen.style.display = "flex";
@@ -1078,10 +1058,10 @@ if (testDoc.exists) {
 
         document.getElementById("loginError").textContent =
             "Unable to load your account: " + error.message;
-
-        await auth.signOut();
     }
 });
+
+
 </script>
 
 </body>
