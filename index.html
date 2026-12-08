@@ -1187,41 +1187,51 @@ async function authenticatedFetch(endpoint, options = {}) {
    6. LOAD STUDENT CREDITS
 ================================== */
 
-async function checkFirebaseCredits(requiredCredits) {
-    if (
-        !Number.isInteger(requiredCredits) ||
-        requiredCredits < 1
-    ) {
-        throw new Error("Invalid required credit amount.");
+/* ==================================
+   6. LOAD STUDENT CREDITS FROM FIRESTORE
+================================== */
+
+async function checkFirebaseCredits(requiredCredits = 1) {
+
+    if (!studentDocRef) {
+        throw new Error("Student account is not loaded.");
     }
 
-    const data = await authenticatedFetch(
-        "/check-credits",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                requiredCredits: requiredCredits
-            })
-        }
-    );
+    // Retrieve the latest student document.
+    const snapshot = await studentDocRef.get();
 
-    account.credits = Number(data.availableCredits);
-
-    if (!Number.isFinite(account.credits)) {
-        throw new Error("Invalid credit balance received from server.");
+    if (!snapshot.exists) {
+        throw new Error("Student record no longer exists.");
     }
+
+    const data = snapshot.data();
+
+    if (data.active !== true) {
+        throw new Error("Student account is inactive.");
+    }
+
+    const credits = Number(data.credits);
+
+    if (!Number.isFinite(credits) || credits < 0) {
+        throw new Error("Invalid credit balance in Firestore.");
+    }
+
+    // Update the website's account balance.
+    account.credits = credits;
 
     renderDashboard();
     renderAccount();
     updatePageCosts();
 
-    return data;
+    return {
+        availableCredits: credits,
+        requiredCredits: requiredCredits,
+        enoughCredits: credits >= requiredCredits
+    };
 }
 
 async function loadFirebaseBalance() {
+
     try {
         await checkFirebaseCredits(1);
 
@@ -1231,15 +1241,20 @@ async function loadFirebaseBalance() {
             account.credits + " credits.",
             "success"
         );
+
     } catch (error) {
+
         showMessage(
             "printMessage",
             "Could not retrieve your credits: " + error.message,
             "error"
         );
+
     }
 }
 
+
+  
 /* ==================================
    7. NAVIGATION
 ================================== */
