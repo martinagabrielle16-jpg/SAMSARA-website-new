@@ -1798,30 +1798,24 @@ auth.onAuthStateChanged(async user => {
     try {
         loginScreen.style.display = "none";
         appScreen.style.display = "none";
-console.log("Currently logged-in UID:", user.uid);
-        const testDoc = await db.collection("Students").doc("STU01").get();
 
-console.log("STU01 exists:", testDoc.exists);
+        console.log("Currently logged-in UID:", user.uid);
 
-if (testDoc.exists) {
-    const testData = testDoc.data();
-
-    console.log("UID matches:", testData.authuid === user.uid);
-    console.log("Active value:", testData.active);
-    console.log("Active type:", typeof testData.active);
-}
         const snapshot = await db.collection("Students")
             .where("authuid", "==", user.uid)
             .where("active", "==", true)
             .limit(1)
             .get();
 
+        console.log("Matching student documents:", snapshot.size);
+
         if (snapshot.empty) {
-            throw new Error("No active student account is linked to this login.");
+            throw new Error(
+                "No active student account is linked to this login."
+            );
         }
 
         const studentData = snapshot.docs[0].data();
-
         const credits = Number(studentData.credits);
 
         if (!studentData.studentid) {
@@ -1863,6 +1857,8 @@ if (testDoc.exists) {
         await auth.signOut();
     }
 });
+
+
 
 
 </script>
