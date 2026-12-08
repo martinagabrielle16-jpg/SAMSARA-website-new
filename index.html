@@ -1006,6 +1006,9 @@ auth.onAuthStateChanged(async user => {
         console.log("Currently logged-in UID:", user.uid);
 
         // TEMPORARY TEST: Read STU01 directly
+        console.log("Auth current user:", auth.currentUser);
+console.log("Auth UID:", auth.currentUser?.uid);
+console.log("Firestore app project:", db.app.options.projectId);
         const testDoc = await db.collection("Students")
             .doc("STU01")
             .get();
