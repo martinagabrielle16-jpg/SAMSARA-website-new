@@ -1011,11 +1011,20 @@ auth.onAuthStateChanged(async user => {
           The Firestore rules allow the signed-in student
           to read only documents whose authuid matches their UID.
         */
+const testDoc = await db.collection("Students")
+    .doc("STU01")
+    .get();
 
-        const snapshot = await db.collection("Students")
-            .where("authuid", "==", user.uid)
-            .limit(1)
-            .get();
+console.log("STU01 document exists:", testDoc.exists);
+
+if (testDoc.exists) {
+    const data = testDoc.data();
+
+    console.log("Firestore authuid:", data.authuid);
+    console.log("Logged-in UID:", user.uid);
+    console.log("UID matches:", data.authuid === user.uid);
+    console.log("Active:", data.active);
+}
 
         console.log("Matching student documents:", snapshot.size);
 
