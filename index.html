@@ -7,711 +7,138 @@
 <title>SAMSARA | Recycle • Earn • Print</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-:root {
-    --matcha: #778665;
-    --matcha-light: #e9eddf;
-    --matcha-dark: #394b35;
-    --gold: #d9b96f;
-    --gold-light: #f5ecd7;
-    --cream: #faf9f4;
-    --white: #ffffff;
-    --text: #394333;
-    --muted: #85877d;
-    --border: #e9e5da;
-    --green: #54734e;
-    --red: #b85c50;
-}
-
-body {
-    background: var(--cream);
-    color: var(--text);
-}
-
-button, input {
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+:root{--matcha:#778665;--matcha-light:#e9eddf;--matcha-dark:#394b35;--gold:#d9b96f;--gold-light:#f5ecd7;--cream:#faf9f4;--white:#fff;--text:#394333;--muted:#85877d;--border:#e9e5da;--green:#54734e;--red:#b85c50}
+body{background:var(--cream);color:var(--text)}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 
 /* LOGIN */
-
-.login-screen {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: var(--cream);
-    padding: 20px;
-}
-
-.login-card {
-    background: white;
-    width: 100%;
-    max-width: 420px;
-    padding: 40px;
-    border-radius: 20px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.08);
-}
-
-.login-card h1 {
-    color: var(--matcha-dark);
-    margin-bottom: 10px;
-    letter-spacing: 3px;
-}
-
-.login-card p {
-    color: #777;
-    margin-bottom: 25px;
-}
-
-.login-card input {
-    width: 100%;
-    padding: 13px;
-    margin-bottom: 15px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 15px;
-}
-
-.login-card button {
-    width: 100%;
-    padding: 14px;
-    background: var(--matcha);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-}
-
-.login-error {
-    color: #c0392b;
-    font-size: 13px;
-    margin-top: 12px;
-    line-height: 1.5;
-}
+.login-screen{min-height:100vh;display:flex;justify-content:center;align-items:center;background:var(--cream);padding:20px}
+.login-card{background:white;width:100%;max-width:420px;padding:40px;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.login-card h1{color:var(--matcha-dark);margin-bottom:10px;letter-spacing:3px}
+.login-card p{color:#777;margin-bottom:25px}
+.login-card input{width:100%;padding:13px;margin-bottom:15px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.login-card button{width:100%;padding:14px;background:var(--matcha);color:white;border:none;border-radius:8px;font-size:16px}
+.login-error{color:#c0392b;font-size:13px;margin-top:12px;line-height:1.5}
 
 /* APP */
-
-.app {
-    display: none;
-    min-height: 100vh;
-    width: 100%;
-}
-
-.sidebar {
-    width: 245px;
-    min-width: 245px;
-    background: var(--matcha);
-    color: white;
-    padding: 30px 20px;
-    display: flex;
-    flex-direction: column;
-}
-
-.brand {
-    padding: 8px 10px 25px;
-    border-bottom: 1px solid rgba(255,255,255,.25);
-    margin-bottom: 30px;
-}
-
-.brand-name {
-    font-size: 27px;
-    letter-spacing: 3px;
-}
-
-.brand-tagline {
-    color: #f0f0e8;
-    font-size: 10px;
-    letter-spacing: 1px;
-    margin-top: 9px;
-}
-
-.nav-label {
-    color: #e3e7dc;
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-    padding: 0 12px;
-    margin-bottom: 13px;
-}
-
-.nav-button {
-    display: block;
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: white;
-    text-align: left;
-    padding: 14px 13px;
-    border-radius: 9px;
-    font-size: 13px;
-    margin-bottom: 8px;
-}
-
-.nav-button:hover,
-.nav-button.active {
-    background: var(--gold-light);
-    color: var(--matcha-dark);
-}
-
-.sidebar-bottom {
-    margin-top: auto;
-    padding: 20px 12px 0;
-    color: #edf0e7;
-    font-size: 11px;
-    line-height: 1.9;
-}
+.app{display:none;min-height:100vh;width:100%}
+.sidebar{width:245px;min-width:245px;background:var(--matcha);color:white;padding:30px 20px;display:flex;flex-direction:column}
+.brand{padding:8px 10px 25px;border-bottom:1px solid rgba(255,255,255,.25);margin-bottom:30px}
+.brand-name{font-size:27px;letter-spacing:3px}
+.brand-tagline{color:#f0f0e8;font-size:10px;letter-spacing:1px;margin-top:9px}
+.nav-label{color:#e3e7dc;font-size:10px;font-weight:bold;letter-spacing:1.5px;padding:0 12px;margin-bottom:13px}
+.nav-button{display:block;width:100%;border:none;background:transparent;color:white;text-align:left;padding:14px 13px;border-radius:9px;font-size:13px;margin-bottom:8px}
+.nav-button:hover,.nav-button.active{background:var(--gold-light);color:var(--matcha-dark)}
+.sidebar-bottom{margin-top:auto;padding:20px 12px 0;color:#edf0e7;font-size:11px;line-height:1.9}
 
 /* MAIN */
-
-.main {
-    flex: 1;
-    min-width: 0;
-    padding: 35px;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-}
-
-.topbar h1 {
-    color: var(--matcha-dark);
-    font-size: 27px;
-    margin-bottom: 7px;
-}
-
-.topbar p {
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.student-chip {
-    background: white;
-    border: 1px solid var(--border);
-    padding: 11px 16px;
-    border-radius: 30px;
-    color: var(--matcha-dark);
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.logout-button {
-    margin-left: 12px;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 6px;
-    background: var(--matcha-light);
-    color: var(--matcha-dark);
-    font-size: 11px;
-}
-
-.page {
-    display: none;
-}
-
-.page.active {
-    display: block;
-}
-
-.section-title {
-    font-size: 18px;
-    color: var(--matcha-dark);
-    margin-bottom: 15px;
-}
+.main{flex:1;min-width:0;padding:35px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px;flex-wrap:wrap}
+.topbar h1{color:var(--matcha-dark);font-size:27px;margin-bottom:7px}
+.topbar p{color:var(--muted);font-size:13px}
+.student-chip{background:white;border:1px solid var(--border);padding:11px 16px;border-radius:30px;color:var(--matcha-dark);font-size:12px;font-weight:bold}
+.logout-button{margin-left:12px;padding:8px 14px;border:none;border-radius:6px;background:var(--matcha-light);color:var(--matcha-dark);font-size:11px}
+.page{display:none}
+.page.active{display:block}
+.section-title{font-size:18px;color:var(--matcha-dark);margin-bottom:15px}
 
 /* HERO */
-
-.hero {
-    background: var(--matcha-light);
-    color: var(--matcha-dark);
-    padding: 42px;
-    border-radius: 14px;
-    margin-bottom: 30px;
-}
-
-.hero-kicker {
-    color: #9b8064;
-    text-transform: uppercase;
-    letter-spacing: 1.7px;
-    font-size: 10px;
-    font-weight: bold;
-    margin-bottom: 15px;
-}
-
-.hero h2 {
-    font-size: clamp(28px, 3vw, 38px);
-    line-height: 1.25;
-    margin-bottom: 13px;
-    font-weight: 600;
-}
-
-.hero h2 span {
-    color: var(--matcha);
-}
-
-.hero p {
-    color: #687260;
-    font-size: 13px;
-    line-height: 1.8;
-    max-width: 570px;
-}
-
-.hero-buttons {
-    display: flex;
-    gap: 10px;
-    margin-top: 23px;
-    flex-wrap: wrap;
-}
+.hero{background:var(--matcha-light);color:var(--matcha-dark);padding:42px;border-radius:14px;margin-bottom:30px}
+.hero-kicker{color:#9b8064;text-transform:uppercase;letter-spacing:1.7px;font-size:10px;font-weight:bold;margin-bottom:15px}
+.hero h2{font-size:clamp(28px,3vw,38px);line-height:1.25;margin-bottom:13px;font-weight:600}
+.hero h2 span{color:var(--matcha)}
+.hero p{color:#687260;font-size:13px;line-height:1.8;max-width:570px}
+.hero-buttons{display:flex;gap:10px;margin-top:23px;flex-wrap:wrap}
 
 /* BUTTONS */
-
-.btn {
-    border: none;
-    padding: 12px 19px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 13px;
-}
-
-.btn-primary {
-    background: var(--matcha);
-    color: white;
-}
-
-.btn-primary:hover {
-    background: var(--matcha-dark);
-}
-
-.btn-gold {
-    background: var(--gold);
-    color: var(--matcha-dark);
-}
-
-.btn-light {
-    background: white;
-    color: var(--matcha-dark);
-    border: 1px solid var(--border);
-}
-
-.btn-secondary {
-    background: var(--matcha-light);
-    color: var(--matcha-dark);
-}
+.btn{border:none;padding:12px 19px;border-radius:8px;font-weight:600;font-size:13px}
+.btn-primary{background:var(--matcha);color:white}
+.btn-primary:hover{background:var(--matcha-dark)}
+.btn-gold{background:var(--gold);color:var(--matcha-dark)}
+.btn-light{background:white;color:var(--matcha-dark);border:1px solid var(--border)}
+.btn-secondary{background:var(--matcha-light);color:var(--matcha-dark)}
 
 /* STEPS */
-
-.steps {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 13px;
-    margin-bottom: 30px;
-}
-
-.step-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 19px 15px;
-}
-
-.step-number {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: var(--gold-light);
-    color: #9b8064;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 13px;
-}
-
-.step-card h3 {
-    color: var(--matcha-dark);
-    font-size: 13px;
-    margin-bottom: 7px;
-}
-
-.step-card p {
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 1.7;
-}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:30px}
+.step-card{background:white;border:1px solid var(--border);border-radius:11px;padding:19px 15px}
+.step-number{display:flex;justify-content:center;align-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold-light);color:#9b8064;font-size:13px;font-weight:bold;margin-bottom:13px}
+.step-card h3{color:var(--matcha-dark);font-size:13px;margin-bottom:7px}
+.step-card p{color:var(--muted);font-size:11px;line-height:1.7}
 
 /* CARDS */
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 25px;
-}
-
-.card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 23px;
-}
-
-.gold-card {
-    background: var(--gold-light);
-    border-color: #e9d9b2;
-}
-
-.card-label {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.card-value {
-    color: var(--matcha-dark);
-    font-size: 30px;
-    font-weight: 600;
-}
-
-.card-note {
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 8px;
-    line-height: 1.5;
-}
-
-.gold-card .card-label,
-.gold-card .card-note {
-    color: var(--matcha-dark);
-}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.card{background:white;border:1px solid var(--border);border-radius:12px;padding:23px}
+.gold-card{background:var(--gold-light);border-color:#e9d9b2}
+.card-label{color:var(--muted);font-size:12px;margin-bottom:12px}
+.card-value{color:var(--matcha-dark);font-size:30px;font-weight:600}
+.card-note{color:var(--muted);font-size:11px;margin-top:8px;line-height:1.5}
+.gold-card .card-label,.gold-card .card-note{color:var(--matcha-dark)}
 
 /* PANELS */
-
-.panel {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 20px;
-}
-
-.panel h3 {
-    font-size: 16px;
-    color: var(--matcha-dark);
-    margin-bottom: 8px;
-}
-
-.panel-description {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.7;
-    margin-bottom: 18px;
-}
-
-.shortcut {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    background: var(--cream);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 19px;
-}
-
-.shortcut p {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.6;
-}
+.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+.panel h3{font-size:16px;color:var(--matcha-dark);margin-bottom:8px}
+.panel-description{color:var(--muted);font-size:12px;line-height:1.7;margin-bottom:18px}
+.shortcut{display:flex;justify-content:space-between;align-items:center;gap:15px;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:19px}
+.shortcut p{color:var(--muted);font-size:12px;line-height:1.6}
 
 /* FORMS */
-
-.form-group {
-    margin-bottom: 17px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 8px;
-    color: var(--matcha-dark);
-}
-
-input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: white;
-    font-size: 13px;
-    color: var(--text);
-}
-
-input:focus {
-    outline: 2px solid rgba(168,184,138,.3);
-    border-color: var(--matcha);
-}
-
-input[type="file"],
-input[readonly] {
-    background: var(--cream);
-}
-
-.form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-}
-
-.info-box {
-    background: var(--cream);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 16px;
-    margin: 16px 0;
-    font-size: 12px;
-    line-height: 1.9;
-}
+.form-group{margin-bottom:17px}
+.form-group label{display:block;font-size:12px;font-weight:bold;margin-bottom:8px;color:var(--matcha-dark)}
+input{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:white;font-size:13px;color:var(--text)}
+input:focus{outline:2px solid rgba(168,184,138,.3);border-color:var(--matcha)}
+input[type=file],input[readonly]{background:var(--cream)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.info-box{background:var(--cream);border:1px solid var(--border);border-radius:9px;padding:16px;margin:16px 0;font-size:12px;line-height:1.9}
 
 /* PDF */
-
-.preview-box {
-    display: none;
-    border: 1px solid var(--border);
-    background: var(--cream);
-    padding: 18px;
-    border-radius: 10px;
-    margin: 18px 0;
-}
-
-.preview-box.visible {
-    display: block;
-}
-
-.preview-box h4 {
-    margin-bottom: 10px;
-    color: var(--matcha-dark);
-}
-
-.preview-box canvas {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    max-height: 500px;
-    margin: 15px auto;
-    border: 1px solid var(--border);
-    background: white;
-}
-
-.preview-controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-    font-size: 12px;
-}
+.preview-box{display:none;border:1px solid var(--border);background:var(--cream);padding:18px;border-radius:10px;margin:18px 0}
+.preview-box.visible{display:block}
+.preview-box h4{margin-bottom:10px;color:var(--matcha-dark)}
+.preview-box canvas{display:block;max-width:100%;height:auto;max-height:500px;margin:15px auto;border:1px solid var(--border);background:white}
+.preview-controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px}
 
 /* STATUS */
-
-.status-message {
-    display: none;
-    padding: 13px;
-    border-radius: 8px;
-    margin: 15px 0;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.status-message.visible {
-    display: block;
-}
-
-.status-message.success {
-    background: #edf3e8;
-    color: #42623e;
-}
-
-.status-message.error {
-    background: #f9eae7;
-    color: #a12622;
-}
-
-.status-message.info {
-    background: #edf1e9;
-    color: var(--matcha-dark);
-}
+.status-message{display:none;padding:13px;border-radius:8px;margin:15px 0;font-size:12px;line-height:1.6}
+.status-message.visible{display:block}
+.status-message.success{background:#edf3e8;color:#42623e}
+.status-message.error{background:#f9eae7;color:#a12622}
+.status-message.info{background:#edf1e9;color:var(--matcha-dark)}
 
 /* HISTORY */
-
-.table-wrap {
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-}
-
-th {
-    text-align: left;
-    padding: 13px 10px;
-    background: var(--cream);
-    color: var(--muted);
-    font-size: 10px;
-    text-transform: uppercase;
-}
-
-td {
-    padding: 13px 10px;
-    border-bottom: 1px solid var(--border);
-}
-
-.positive {
-    color: var(--green);
-    font-weight: bold;
-}
-
-.negative {
-    color: var(--red);
-    font-weight: bold;
-}
-
-.pill {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: bold;
-    background: var(--matcha-light);
-    color: var(--matcha-dark);
-}
-
-.empty-state {
-    padding: 28px 12px;
-    text-align: center;
-    color: var(--muted);
-}
-
-.demo-warning {
-    background: var(--gold-light);
-    border: 1px solid #e9d9b2;
-    color: #78633d;
-    padding: 13px 15px;
-    border-radius: 9px;
-    font-size: 11px;
-    line-height: 1.7;
-    margin-bottom: 18px;
-}
-
-.footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 10px;
-    padding: 22px 0;
-    line-height: 1.8;
-}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:13px 10px;background:var(--cream);color:var(--muted);font-size:10px;text-transform:uppercase}
+td{padding:13px 10px;border-bottom:1px solid var(--border)}
+.positive{color:var(--green);font-weight:bold}
+.negative{color:var(--red);font-weight:bold}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:bold;background:var(--matcha-light);color:var(--matcha-dark)}
+.empty-state{padding:28px 12px;text-align:center;color:var(--muted)}
+.demo-warning{background:var(--gold-light);border:1px solid #e9d9b2;color:#78633d;padding:13px 15px;border-radius:9px;font-size:11px;line-height:1.7;margin-bottom:18px}
+.footer{text-align:center;color:var(--muted);font-size:10px;padding:22px 0;line-height:1.8}
 
 /* MOBILE */
-
-@media (max-width: 1000px) {
-    .steps {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .cards {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
-@media (max-width: 700px) {
-    .app {
-        flex-direction: column;
-    }
-
-    .sidebar {
-        width: 100%;
-        min-width: 0;
-        padding: 15px;
-    }
-
-    .brand {
-        padding-bottom: 14px;
-        margin-bottom: 15px;
-    }
-
-    .nav-label,
-    .sidebar-bottom {
-        display: none;
-    }
-
-    .nav-menu {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 5px;
-    }
-
-    .nav-button {
-        margin: 0;
-        padding: 11px;
-        font-size: 12px;
-    }
-
-    .main {
-        padding: 18px;
-    }
-
-    .hero {
-        padding: 25px;
-    }
-
-    .cards,
-    .steps,
-    .form-row {
-        grid-template-columns: 1fr;
-    }
-
-    .shortcut {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .card-value {
-        font-size: 25px;
-    }
-
-    .student-chip {
-        border-radius: 10px;
-    }
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+.app{flex-direction:column}
+.sidebar{width:100%;min-width:0;padding:15px}
+.brand{padding-bottom:14px;margin-bottom:15px}
+.nav-label,.sidebar-bottom{display:none}
+.nav-menu{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.nav-button{margin:0;padding:11px;font-size:12px}
+.main{padding:18px}
+.hero{padding:25px}
+.cards,.steps,.form-row{grid-template-columns:1fr}
+.shortcut{align-items:flex-start;flex-direction:column}
+.card-value{font-size:25px}
+.student-chip{border-radius:10px}
 }
 </style>
 </head>
@@ -719,29 +146,13 @@ td {
 <body>
 
 <!-- LOGIN SCREEN -->
-
 <div class="login-screen" id="loginScreen">
     <div class="login-card">
         <h1>SAMSARA</h1>
         <p>Recycle • Earn • Print</p>
-
         <form id="loginForm">
-            <input
-                type="email"
-                id="loginEmail"
-                placeholder="Email address"
-                autocomplete="username"
-                required
-            >
-
-            <input
-                type="password"
-                id="loginPassword"
-                placeholder="Password"
-                autocomplete="current-password"
-                required
-            >
-
+            <input type="email" id="loginEmail" placeholder="Email address" autocomplete="username" required>
+            <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
             <button type="submit" id="loginButton">Log In</button>
             <div class="login-error" id="loginError" role="alert"></div>
         </form>
@@ -749,18 +160,14 @@ td {
 </div>
 
 <!-- MAIN APP -->
-
 <div class="app" id="appScreen">
-
 <aside class="sidebar">
-
     <div class="brand">
         <div class="brand-name">SAMSARA</div>
         <div class="brand-tagline">Recycle • Earn • Print</div>
     </div>
 
     <div class="nav-label">MAIN MENU</div>
-
     <nav class="nav-menu">
         <button class="nav-button active" data-page="dashboard">Dashboard</button>
         <button class="nav-button" data-page="print">Start Printing</button>
@@ -773,40 +180,30 @@ td {
         Recycle responsibly.<br>
         Earn credits. Print smarter.
     </div>
-
 </aside>
 
 <main class="main">
-
 <header class="topbar">
     <div>
         <h1 id="pageTitle">Dashboard</h1>
         <p id="pageSubtitle">A more sustainable school starts with you.</p>
     </div>
-
     <div class="student-chip">
         Student ID: <span id="studentIdDisplay"></span>
-        <button class="logout-button" id="logoutButton" type="button">
-            Logout
-        </button>
+        <button class="logout-button" id="logoutButton" type="button">Logout</button>
     </div>
 </header>
 
 <!-- DASHBOARD -->
-
 <section class="page active" id="dashboard">
-
     <div class="hero">
         <div class="hero-kicker">A More Sustainable School</div>
-
         <h2>Recycle Today,<br><span>Print Tomorrow.</span></h2>
-
         <p>
             SAMSARA rewards responsible recycling with printing credits
             for school needs. Turn recyclable materials into useful
             credits and help create a cleaner campus.
         </p>
-
         <div class="hero-buttons">
             <button class="btn btn-gold" data-goto="print">Start Printing</button>
             <button class="btn btn-light" data-goto="history">View Transactions</button>
@@ -814,26 +211,22 @@ td {
     </div>
 
     <h2 class="section-title">How to Use SAMSARA</h2>
-
     <div class="steps">
         <div class="step-card">
             <div class="step-number">1</div>
             <h3>Tap Your RFID</h3>
             <p>Tap your registered RFID card at the recycling station.</p>
         </div>
-
         <div class="step-card">
             <div class="step-number">2</div>
             <h3>Log In</h3>
             <p>Use your registered student account to access your credits.</p>
         </div>
-
         <div class="step-card">
             <div class="step-number">3</div>
             <h3>Upload Your File</h3>
             <p>Upload your PDF document and preview it before printing.</p>
         </div>
-
         <div class="step-card">
             <div class="step-number">4</div>
             <h3>Print Your Document</h3>
@@ -842,20 +235,17 @@ td {
     </div>
 
     <h2 class="section-title">Your Overview</h2>
-
     <div class="cards">
         <div class="card gold-card">
             <div class="card-label">Available Printing Credits</div>
             <div class="card-value" id="dashboardCredits">0</div>
             <div class="card-note">1 credit per page per copy</div>
         </div>
-
         <div class="card">
             <div class="card-label">Pages Printed</div>
             <div class="card-value" id="dashboardPrinted">0</div>
             <div class="card-note">Total pages in recorded transactions</div>
         </div>
-
         <div class="card">
             <div class="card-label">Recycling Transactions</div>
             <div class="card-value" id="dashboardRecycling">0</div>
@@ -878,19 +268,13 @@ td {
         Your backend must be running and reachable for PDF uploads and
         printing. This test version checks credits but does not deduct them.
     </div>
-
 </section>
 
 <!-- PRINT PAGE -->
-
 <section class="page" id="print">
-
     <div class="panel">
         <h3>Print a Document</h3>
-
-        <p class="panel-description">
-            Upload your PDF and review the credit cost before submitting.
-        </p>
+        <p class="panel-description">Upload your PDF and review the credit cost before submitting.</p>
 
         <div class="form-group">
             <label for="pdfFile">Select PDF File</label>
@@ -902,7 +286,6 @@ td {
                 <label for="copies">Number of Copies</label>
                 <input type="number" id="copies" min="1" max="2" value="1">
             </div>
-
             <div class="form-group">
                 <label for="printMode">Printing Mode</label>
                 <input id="printMode" type="text" value="Black and White" readonly>
@@ -915,26 +298,16 @@ td {
             <strong>Test limit:</strong> Maximum of 2 copies.
         </div>
 
-        <button class="btn btn-primary" id="previewButton">
-            Upload and Preview PDF
-        </button>
+        <button class="btn btn-primary" id="previewButton">Upload and Preview PDF</button>
 
         <div class="preview-box" id="previewBox">
             <h4>Document Preview</h4>
             <p id="pdfInfo" class="panel-description"></p>
-
             <canvas id="pdfCanvas"></canvas>
-
             <div class="preview-controls">
-                <button class="btn btn-secondary" id="previousPage" disabled>
-                    Previous
-                </button>
-
+                <button class="btn btn-secondary" id="previousPage" disabled>Previous</button>
                 <span id="pageIndicator">Page 1 of 1</span>
-
-                <button class="btn btn-secondary" id="nextPage" disabled>
-                    Next
-                </button>
+                <button class="btn btn-secondary" id="nextPage" disabled>Next</button>
             </div>
         </div>
 
@@ -948,93 +321,64 @@ td {
         </div>
 
         <div class="status-message" id="printMessage"></div>
-
-        <button class="btn btn-gold" id="submitPrint" disabled>
-            Print Document
-        </button>
+        <button class="btn btn-gold" id="submitPrint" disabled>Print Document</button>
     </div>
-
 </section>
 
 <!-- HISTORY -->
-
 <section class="page" id="history">
-
     <div class="panel">
         <h3>Transaction History</h3>
-
-        <p class="panel-description">
-            Review your recorded transactions.
-        </p>
-
+        <p class="panel-description">Review your recorded transactions.</p>
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Transaction</th>
-                        <th>Details</th>
-                        <th>Credits</th>
-                        <th>Status</th>
+                        <th>Date</th><th>Transaction</th><th>Details</th><th>Credits</th><th>Status</th>
                     </tr>
                 </thead>
                 <tbody id="historyBody"></tbody>
             </table>
         </div>
     </div>
-
 </section>
 
 <!-- ACCOUNT -->
-
 <section class="page" id="account">
-
     <div class="panel">
         <h3>My Account</h3>
-
-        <p class="panel-description">
-            View your student account details.
-        </p>
+        <p class="panel-description">View your student account details.</p>
 
         <div class="form-group">
             <label for="studentName">Student Name</label>
             <input type="text" id="studentName" value="Student">
         </div>
-
         <div class="form-group">
             <label for="studentId">Student ID</label>
             <input type="text" id="studentId" readonly>
         </div>
-
         <div class="form-group">
             <label for="rfidNumber">RFID Card ID</label>
             <input type="text" id="rfidNumber" readonly>
         </div>
-
         <div class="form-group">
             <label for="accountCredits">Available Printing Credits</label>
             <input type="text" id="accountCredits" readonly>
         </div>
 
-        <button class="btn btn-primary" id="saveAccount">
-            Save Profile
-        </button>
-
+        <button class="btn btn-primary" id="saveAccount">Save Profile</button>
         <div class="status-message" id="accountMessage"></div>
     </div>
-
 </section>
 
 <footer class="footer">
     SAMSARA — Recycle • Earn • Print<br>
     Student Printing-Credit System Prototype
 </footer>
-
 </main>
 </div>
 
 <script>
-
 /* ==================================
    1. CONFIGURATION
 ================================== */
@@ -1045,7 +389,7 @@ if (window.pdfjsLib) {
 }
 
 const firebaseConfig = {
-    apiKey:"AIzaSyDjxZKtp2RYJJYJtoon3nPGmvfcuuU5KIk", 
+    apiKey: "AIzaSyDjxZKtp2RYJJYJtoon3nPGmvfcuuU5KIk",
     authDomain: "samsara-9fa68.firebaseapp.com",
     projectId: "samsara-9fa68",
     storageBucket: "samsara-9fa68.firebasestorage.app",
@@ -1057,7 +401,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
-    const db = firebase.firestore();
+const db = firebase.firestore();
 
 const API_BASE_URL = "http://192.168.1.102:3000";
 
@@ -1089,11 +433,7 @@ function loadAccount(studentID) {
         const saved = JSON.parse(
             localStorage.getItem(`samsaraAccount_${studentID}`)
         );
-
-        return {
-            ...DEFAULT_ACCOUNT,
-            ...(saved || {})
-        };
+        return { ...DEFAULT_ACCOUNT, ...(saved || {}) };
     } catch {
         return { ...DEFAULT_ACCOUNT };
     }
@@ -1104,7 +444,6 @@ function loadTransactions(studentID) {
         const saved = JSON.parse(
             localStorage.getItem(`samsaraTransactions_${studentID}`)
         );
-
         return Array.isArray(saved) ? saved : [];
     } catch {
         return [];
@@ -1131,14 +470,12 @@ function saveData() {
 
 function showMessage(id, message, type) {
     const element = document.getElementById(id);
-
     element.textContent = message;
     element.className = "status-message visible " + type;
 }
 
 function clearPrintMessage() {
     const element = document.getElementById("printMessage");
-
     element.textContent = "";
     element.className = "status-message";
 }
@@ -1156,16 +493,13 @@ async function authenticatedFetch(endpoint, options = {}) {
 
     const headers = {
         ...(options.headers || {}),
-        "Authorization": `Bearer ${token}`
+        Authorization: `Bearer ${token}`
     };
 
-    const response = await fetch(
-        `${API_BASE_URL}${endpoint}`,
-        {
-            ...options,
-            headers
-        }
-    );
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers
+    });
 
     let data;
 
@@ -1183,29 +517,19 @@ async function authenticatedFetch(endpoint, options = {}) {
 }
 
 /* ==================================
-   6. LOAD STUDENT CREDITS
+   6. CHECK PRINTING CREDITS
 ================================== */
 
 async function checkFirebaseCredits(requiredCredits) {
-    if (
-        !Number.isInteger(requiredCredits) ||
-        requiredCredits < 1
-    ) {
+    if (!Number.isInteger(requiredCredits) || requiredCredits < 1) {
         throw new Error("Invalid required credit amount.");
     }
 
-    const data = await authenticatedFetch(
-        "/check-credits",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                requiredCredits: requiredCredits
-            })
-        }
-    );
+    const data = await authenticatedFetch("/check-credits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requiredCredits })
+    });
 
     account.credits = Number(data.availableCredits);
 
@@ -1220,46 +544,15 @@ async function checkFirebaseCredits(requiredCredits) {
     return data;
 }
 
-async function loadFirebaseBalance() {
-    try {
-        await checkFirebaseCredits(1);
-
-        showMessage(
-            "printMessage",
-            "Firebase connected! Your balance is " +
-            account.credits + " credits.",
-            "success"
-        );
-    } catch (error) {
-        showMessage(
-            "printMessage",
-            "Could not retrieve your credits: " + error.message,
-            "error"
-        );
-    }
-}
-
 /* ==================================
    7. NAVIGATION
 ================================== */
 
 const pageTitles = {
-    dashboard: [
-        "Dashboard",
-        "A more sustainable school starts with you."
-    ],
-    print: [
-        "Start Printing",
-        "Upload and preview your document before printing."
-    ],
-    history: [
-        "Transaction History",
-        "Review your recorded transactions."
-    ],
-    account: [
-        "My Account",
-        "View your student account."
-    ]
+    dashboard: ["Dashboard", "A more sustainable school starts with you."],
+    print: ["Start Printing", "Upload and preview your document before printing."],
+    history: ["Transaction History", "Review your recorded transactions."],
+    account: ["My Account", "View your student account."]
 };
 
 function navigateTo(pageName) {
@@ -1268,10 +561,7 @@ function navigateTo(pageName) {
     });
 
     document.querySelectorAll(".nav-button").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.page === pageName
-        );
+        button.classList.toggle("active", button.dataset.page === pageName);
     });
 
     const title = pageTitles[pageName] || pageTitles.dashboard;
@@ -1285,15 +575,11 @@ function navigateTo(pageName) {
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-        navigateTo(button.dataset.page);
-    });
+    button.addEventListener("click", () => navigateTo(button.dataset.page));
 });
 
 document.querySelectorAll("[data-goto]").forEach(button => {
-    button.addEventListener("click", () => {
-        navigateTo(button.dataset.goto);
-    });
+    button.addEventListener("click", () => navigateTo(button.dataset.goto));
 });
 
 /* ==================================
@@ -1301,19 +587,14 @@ document.querySelectorAll("[data-goto]").forEach(button => {
 ================================== */
 
 function renderDashboard() {
-    document.getElementById("studentIdDisplay").textContent =
-        account.studentId;
-
-    document.getElementById("dashboardCredits").textContent =
-        account.credits;
+    document.getElementById("studentIdDisplay").textContent = account.studentId;
+    document.getElementById("dashboardCredits").textContent = account.credits;
 
     const printed = transactions
         .filter(t => t.type === "Printing")
         .reduce((sum, t) => sum + (Number(t.pages) || 0), 0);
 
-    const recycling = transactions.filter(
-        t => t.type === "Recycling"
-    ).length;
+    const recycling = transactions.filter(t => t.type === "Recycling").length;
 
     document.getElementById("dashboardPrinted").textContent = printed;
     document.getElementById("dashboardRecycling").textContent = recycling;
@@ -1325,14 +606,11 @@ function renderDashboard() {
 
 function renderHistory() {
     const tbody = document.getElementById("historyBody");
-
     tbody.innerHTML = "";
 
     if (transactions.length === 0) {
         tbody.innerHTML =
-            '<tr><td colspan="5" class="empty-state">' +
-            'No transactions recorded yet.' +
-            '</td></tr>';
+            '<tr><td colspan="5" class="empty-state">No transactions recorded yet.</td></tr>';
         return;
     }
 
@@ -1362,9 +640,7 @@ function renderHistory() {
 
             if (index === 3) {
                 cell.className =
-                    transaction.type === "Printing"
-                        ? "negative"
-                        : "positive";
+                    transaction.type === "Printing" ? "negative" : "positive";
             }
 
             row.appendChild(cell);
@@ -1394,16 +670,11 @@ document.getElementById("saveAccount").addEventListener("click", () => {
     }
 
     account.name = name;
-
     saveData();
     renderDashboard();
     renderAccount();
 
-    showMessage(
-        "accountMessage",
-        "Profile saved in this browser.",
-        "success"
-    );
+    showMessage("accountMessage", "Profile saved in this browser.", "success");
 });
 
 /* ==================================
@@ -1426,74 +697,63 @@ document.getElementById("pdfFile").addEventListener("change", () => {
    12. PDF PREVIEW
 ================================== */
 
-document.getElementById("previewButton").addEventListener(
-    "click",
-    async () => {
-        clearPrintMessage();
+document.getElementById("previewButton").addEventListener("click", async () => {
+    clearPrintMessage();
 
-        const file = document.getElementById("pdfFile").files[0];
+    const file = document.getElementById("pdfFile").files[0];
 
-        if (!file) {
-            showMessage("printMessage", "Please select a PDF file first.", "error");
-            return;
-        }
-
-        if (
-            file.type !== "application/pdf" &&
-            !file.name.toLowerCase().endsWith(".pdf")
-        ) {
-            showMessage("printMessage", "Please select a valid PDF.", "error");
-            return;
-        }
-
-        if (!window.pdfjsLib) {
-            showMessage("printMessage", "PDF preview library failed to load.", "error");
-            return;
-        }
-
-        const previewButton = document.getElementById("previewButton");
-        previewButton.disabled = true;
-
-        try {
-            const buffer = await file.arrayBuffer();
-
-            pdfDocument = await pdfjsLib.getDocument({
-                data: buffer
-            }).promise;
-
-            pdfPageCount = pdfDocument.numPages;
-            currentPdfPage = 1;
-
-            document.getElementById("pdfInfo").textContent =
-                file.name + " — " + pdfPageCount + " page(s)";
-
-            document.getElementById("previewBox").classList.add("visible");
-
-            updatePageCosts();
-            await renderPdfPage(currentPdfPage);
-
-            document.getElementById("submitPrint").disabled = false;
-
-            showMessage(
-                "printMessage",
-                "PDF preview ready. Check your pages and required credits.",
-                "success"
-            );
-
-        } catch (error) {
-            pdfDocument = null;
-
-            showMessage(
-                "printMessage",
-                "The PDF could not be opened: " + error.message,
-                "error"
-            );
-
-        } finally {
-            previewButton.disabled = false;
-        }
+    if (!file) {
+        showMessage("printMessage", "Please select a PDF file first.", "error");
+        return;
     }
-);
+
+    if (file.type !== "application/pdf" &&
+        !file.name.toLowerCase().endsWith(".pdf")) {
+        showMessage("printMessage", "Please select a valid PDF.", "error");
+        return;
+    }
+
+    if (!window.pdfjsLib) {
+        showMessage("printMessage", "PDF preview library failed to load.", "error");
+        return;
+    }
+
+    const previewButton = document.getElementById("previewButton");
+    previewButton.disabled = true;
+
+    try {
+        const buffer = await file.arrayBuffer();
+
+        pdfDocument = await pdfjsLib.getDocument({ data: buffer }).promise;
+        pdfPageCount = pdfDocument.numPages;
+        currentPdfPage = 1;
+
+        document.getElementById("pdfInfo").textContent =
+            file.name + " — " + pdfPageCount + " page(s)";
+
+        document.getElementById("previewBox").classList.add("visible");
+
+        updatePageCosts();
+        await renderPdfPage(currentPdfPage);
+
+        document.getElementById("submitPrint").disabled = false;
+
+        showMessage(
+            "printMessage",
+            "PDF preview ready. Check your pages and required credits.",
+            "success"
+        );
+    } catch (error) {
+        pdfDocument = null;
+        showMessage(
+            "printMessage",
+            "The PDF could not be opened: " + error.message,
+            "error"
+        );
+    } finally {
+        previewButton.disabled = false;
+    }
+});
 
 /* ==================================
    13. RENDER PDF PAGE
@@ -1505,7 +765,6 @@ async function renderPdfPage(pageNumber) {
     const page = await pdfDocument.getPage(pageNumber);
     const canvas = document.getElementById("pdfCanvas");
     const context = canvas.getContext("2d");
-
     const viewport = page.getViewport({ scale: 1.2 });
 
     canvas.width = viewport.width;
@@ -1513,42 +772,33 @@ async function renderPdfPage(pageNumber) {
 
     await page.render({
         canvasContext: context,
-        viewport: viewport
+        viewport
     }).promise;
 
     document.getElementById("pageIndicator").textContent =
         "Page " + pageNumber + " of " + pdfPageCount;
 
-    document.getElementById("previousPage").disabled =
-        pageNumber <= 1;
-
-    document.getElementById("nextPage").disabled =
-        pageNumber >= pdfPageCount;
+    document.getElementById("previousPage").disabled = pageNumber <= 1;
+    document.getElementById("nextPage").disabled = pageNumber >= pdfPageCount;
 }
 
 /* ==================================
    14. PDF PAGE CONTROLS
 ================================== */
 
-document.getElementById("previousPage").addEventListener(
-    "click",
-    async () => {
-        if (pdfDocument && currentPdfPage > 1) {
-            currentPdfPage--;
-            await renderPdfPage(currentPdfPage);
-        }
+document.getElementById("previousPage").addEventListener("click", async () => {
+    if (pdfDocument && currentPdfPage > 1) {
+        currentPdfPage--;
+        await renderPdfPage(currentPdfPage);
     }
-);
+});
 
-document.getElementById("nextPage").addEventListener(
-    "click",
-    async () => {
-        if (pdfDocument && currentPdfPage < pdfPageCount) {
-            currentPdfPage++;
-            await renderPdfPage(currentPdfPage);
-        }
+document.getElementById("nextPage").addEventListener("click", async () => {
+    if (pdfDocument && currentPdfPage < pdfPageCount) {
+        currentPdfPage++;
+        await renderPdfPage(currentPdfPage);
     }
-);
+});
 
 /* ==================================
    15. CREDIT CALCULATION
@@ -1561,7 +811,6 @@ document.getElementById("copies").addEventListener("input", () => {
 
 function updatePageCosts() {
     const input = document.getElementById("copies");
-
     let copies = Number.parseInt(input.value, 10);
 
     if (!Number.isFinite(copies) || copies < 1) copies = 1;
@@ -1577,7 +826,6 @@ function updatePageCosts() {
     document.getElementById("totalPageCount").textContent = totalPages;
     document.getElementById("requiredCredits").textContent = required;
     document.getElementById("availableCredits").textContent = account.credits;
-
     document.getElementById("remainingCredits").textContent =
         Math.max(0, account.credits - required);
 
@@ -1593,13 +841,10 @@ async function uploadPdfToServer(file) {
     const formData = new FormData();
     formData.append("pdf", file);
 
-    const data = await authenticatedFetch(
-        "/upload-pdf",
-        {
-            method: "POST",
-            body: formData
-        }
-    );
+    const data = await authenticatedFetch("/upload-pdf", {
+        method: "POST",
+        body: formData
+    });
 
     if (!data.file || !data.file.savedName) {
         throw new Error("The server did not return the uploaded filename.");
@@ -1612,120 +857,90 @@ async function uploadPdfToServer(file) {
    17. PRINT REQUEST
 ================================== */
 
-document.getElementById("submitPrint").addEventListener(
-    "click",
-    async () => {
-        if (!pdfDocument || pdfPageCount < 1) {
-            showMessage("printMessage", "Upload and preview a PDF first.", "error");
-            return;
-        }
+document.getElementById("submitPrint").addEventListener("click", async () => {
+    if (!pdfDocument || pdfPageCount < 1) {
+        showMessage("printMessage", "Upload and preview a PDF first.", "error");
+        return;
+    }
 
-        const copies = Number.parseInt(
-            document.getElementById("copies").value,
-            10
-        );
+    const copies = Number.parseInt(document.getElementById("copies").value, 10);
 
-        if (!Number.isInteger(copies) || copies < 1 || copies > 2) {
+    if (!Number.isInteger(copies) || copies < 1 || copies > 2) {
+        showMessage("printMessage", "For this test, select 1 or 2 copies only.", "error");
+        return;
+    }
+
+    const requiredCredits = pdfPageCount * copies;
+    const button = document.getElementById("submitPrint");
+    button.disabled = true;
+
+    try {
+        showMessage("printMessage", "Checking your Firebase credit balance...", "info");
+
+        const result = await checkFirebaseCredits(requiredCredits);
+
+        if (!result.enoughCredits) {
             showMessage(
                 "printMessage",
-                "For this test, select 1 or 2 copies only.",
+                "Insufficient credits. Available: " +
+                    result.availableCredits +
+                    ". Required: " + requiredCredits + ".",
                 "error"
             );
             return;
         }
 
-        const requiredCredits = pdfPageCount * copies;
-        const button = document.getElementById("submitPrint");
+        const file = document.getElementById("pdfFile").files[0];
 
-        button.disabled = true;
+        if (!file) {
+            throw new Error("Please select a PDF file first.");
+        }
 
-        try {
-            showMessage(
-                "printMessage",
-                "Checking your Firebase credit balance...",
-                "info"
-            );
+        const confirmation = confirm(
+            "You are about to submit a real print job.\n\n" +
+            "Pages: " + pdfPageCount + "\n" +
+            "Copies: " + copies + "\n" +
+            "Total printed pages: " + requiredCredits + "\n\n" +
+            "This test checks credits but does NOT deduct them.\n\n" +
+            "Continue?"
+        );
 
-            const result = await checkFirebaseCredits(requiredCredits);
+        if (!confirmation) return;
 
-            if (!result.enoughCredits) {
-                showMessage(
-                    "printMessage",
-                    "Insufficient credits. Available: " +
-                    result.availableCredits +
-                    ". Required: " + requiredCredits + ".",
-                    "error"
-                );
-                return;
-            }
+        showMessage("printMessage", "Uploading your PDF to the SAMSARA server...", "info");
 
-            const file = document.getElementById("pdfFile").files[0];
+        const filename = await uploadPdfToServer(file);
 
-            if (!file) {
-                throw new Error("Please select a PDF file first.");
-            }
+        showMessage("printMessage", "Sending your PDF to the Epson L120...", "info");
 
-            const confirmation = confirm(
-                "You are about to submit a real print job.\n\n" +
-                "Pages: " + pdfPageCount + "\n" +
-                "Copies: " + copies + "\n" +
-                "Total printed pages: " + requiredCredits + "\n\n" +
-                "This test checks credits but does NOT deduct them.\n\n" +
-                "Continue?"
-            );
+        const printResult = await authenticatedFetch("/print-pdf", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                filename,
+                copies
+            })
+        });
 
-            if (!confirmation) return;
-
-            showMessage(
-                "printMessage",
-                "Uploading your PDF to the SAMSARA server...",
-                "info"
-            );
-
-            const filename = await uploadPdfToServer(file);
-
-            showMessage(
-                "printMessage",
-                "Sending your PDF to the Epson L120...",
-                "info"
-            );
-
-            const printResult = await authenticatedFetch(
-                "/print-pdf",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        filename: filename,
-                        copies: copies
-                    })
-                }
-            );
-
-            showMessage(
-                "printMessage",
-                "Print job submitted successfully! " +
+        showMessage(
+            "printMessage",
+            "Print job submitted successfully! " +
                 printResult.pageCount +
                 " pages, " +
                 printResult.copies +
                 " copy/copies. No credits were deducted during this test.",
-                "success"
-            );
-
-        } catch (error) {
-            showMessage(
-                "printMessage",
-                "Printing process failed: " + error.message,
-                "error"
-            );
-
-        } finally {
-            button.disabled = false;
-        }
+            "success"
+        );
+    } catch (error) {
+        showMessage(
+            "printMessage",
+            "Printing process failed: " + error.message,
+            "error"
+        );
+    } finally {
+        button.disabled = false;
     }
-);
+});
 
 /* ==================================
    18. LOGIN
@@ -1734,50 +949,40 @@ document.getElementById("submitPrint").addEventListener(
 const loginScreen = document.getElementById("loginScreen");
 const appScreen = document.getElementById("appScreen");
 
-document.getElementById("loginForm").addEventListener(
-    "submit",
-    async event => {
-        event.preventDefault();
+document.getElementById("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
 
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPassword").value;
-        const errorMessage = document.getElementById("loginError");
-        const button = document.getElementById("loginButton");
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const errorMessage = document.getElementById("loginError");
+    const button = document.getElementById("loginButton");
 
-        errorMessage.textContent = "Logging in...";
-        button.disabled = true;
+    errorMessage.textContent = "Logging in...";
+    button.disabled = true;
 
-        try {
-            await auth.signInWithEmailAndPassword(email, password);
-            errorMessage.textContent = "";
-
-        } catch (error) {
-            console.error("Login error:", error);
-
-            errorMessage.textContent =
-                error.code + ": " + error.message;
-
-        } finally {
-            button.disabled = false;
-        }
+    try {
+        await auth.signInWithEmailAndPassword(email, password);
+        errorMessage.textContent = "";
+    } catch (error) {
+        console.error("Login error:", error);
+        errorMessage.textContent = error.code + ": " + error.message;
+    } finally {
+        button.disabled = false;
     }
-);
+});
 
 /* ==================================
    19. LOGOUT
 ================================== */
 
-document.getElementById("logoutButton").addEventListener(
-    "click",
-    async () => {
-        try {
-            await auth.signOut();
-        } catch (error) {
-            console.error("Logout error:", error);
-            alert("Unable to log out. Please try again.");
-        }
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    try {
+        await auth.signOut();
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Unable to log out. Please try again.");
     }
-);
+});
 
 /* ==================================
    20. CHECK LOGGED-IN STUDENT
@@ -1791,7 +996,6 @@ auth.onAuthStateChanged(async user => {
 
         loginScreen.style.display = "flex";
         appScreen.style.display = "none";
-
         return;
     }
 
@@ -1801,9 +1005,15 @@ auth.onAuthStateChanged(async user => {
 
         console.log("Currently logged-in UID:", user.uid);
 
+        /*
+          IMPORTANT:
+          Search by authuid only.
+          The Firestore rules allow the signed-in student
+          to read only documents whose authuid matches their UID.
+        */
+
         const snapshot = await db.collection("Students")
             .where("authuid", "==", user.uid)
-            .where("active", "==", true)
             .limit(1)
             .get();
 
@@ -1811,11 +1021,17 @@ auth.onAuthStateChanged(async user => {
 
         if (snapshot.empty) {
             throw new Error(
-                "No active student account is linked to this login."
+                "No student account is linked to this login UID. Check the authuid field in Firestore."
             );
         }
 
         const studentData = snapshot.docs[0].data();
+
+        // Check account status after finding the matching document.
+        if (studentData.active !== true) {
+            throw new Error("Your student account is inactive.");
+        }
+
         const credits = Number(studentData.credits);
 
         if (!studentData.studentid) {
@@ -1857,10 +1073,6 @@ auth.onAuthStateChanged(async user => {
         await auth.signOut();
     }
 });
-
-
-
-
 </script>
 
 </body>
