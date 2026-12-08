@@ -1780,6 +1780,10 @@ document.getElementById("logoutButton").addEventListener(
    20. CHECK LOGGED-IN STUDENT
 ================================== */
 
+/* ==================================
+   20. CHECK LOGGED-IN STUDENT
+================================== */
+
 auth.onAuthStateChanged(async user => {
     if (!user) {
         activeStudentID = null;
@@ -1792,54 +1796,30 @@ auth.onAuthStateChanged(async user => {
         return;
     }
 
-    try {
-        loginScreen.style.display = "none";
-        appScreen.style.display = "none";
+    // Show the website after successful Firebase login.
+    loginScreen.style.display = "none";
+    appScreen.style.display = "flex";
 
-        const data = await authenticatedFetch("/me", {
-            method: "GET"
-        });
+    // Temporary local dashboard while the Raspberry Pi connection
+    // is being fixed.
+    activeStudentID = user.uid;
 
-        if (!data.studentID) {
-            throw new Error("No student ID was returned by the server.");
-        }
+    account = {
+        ...DEFAULT_ACCOUNT,
+        studentId: user.uid
+    };
 
-        activeStudentID = data.studentID;
+    transactions = [];
 
-        account = loadAccount(activeStudentID);
+    renderDashboard();
+    renderHistory();
+    renderAccount();
+    updatePageCosts();
 
-        account.studentId = data.studentID;
-        account.rfid = data.rfidID || "";
-        account.credits = Number(data.credits);
-
-        if (!Number.isFinite(account.credits)) {
-            throw new Error("Invalid credit balance returned by server.");
-        }
-
-        transactions = loadTransactions(activeStudentID);
-
-        saveData();
-
-        appScreen.style.display = "flex";
-
-        renderDashboard();
-        renderHistory();
-        renderAccount();
-        updatePageCosts();
-
-        await loadFirebaseBalance();
-
-        console.log("Logged-in student:", data.studentID);
-
-    } catch (error) {
-        console.error("Account loading error:", error);
-
-        document.getElementById("loginError").textContent =
-            "Unable to load your account: " + error.message;
-
-        await auth.signOut();
-    }
+    console.log("Website opened successfully:", user.email);
 });
+
+
 
 </script>
 
